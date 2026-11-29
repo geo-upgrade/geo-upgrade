@@ -48,7 +48,7 @@ GEO-Апгрейд — первая экспертная лаборатория 
 
 Лаборатория в кармане — собственное Android-приложение: каталог услуг с ценами, заявки и статусы, отчёты, GEO-словарь и приборы тех-проверки.
 [Открыть в RuStore](https://www.rustore.ru/catalog/app/ru.geoupgrade.geoapp)
-[Скачать APK · Android](https://geo-upgrade.ru/geo-app-v0.27.6.apk)
+[Скачать APK · Android](https://geo-upgrade.ru/geo-app-v0.27.10.apk)
 
 Телефон
 
