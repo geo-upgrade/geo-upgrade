@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://geo-upgrade.ru/</loc><lastmod>2026-11-08</lastmod>
+    <loc>https://geo-upgrade.ru/</loc><lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://geo-upgrade.ru/services.html</loc>
-<lastmod>2026-11-25</lastmod>
+<lastmod>2026-11-29</lastmod>
   </url>
   <url><loc>https://geo-upgrade.ru/radar.html</loc><lastmod>2026-11-26</lastmod></url>
-  <url><loc>https://geo-upgrade.ru/digital-products.html</loc><lastmod>2026-11-26</lastmod></url>
+  <url><loc>https://geo-upgrade.ru/digital-products.html</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://geo-upgrade.ru/radar-start.html</loc><lastmod>2026-11-18</lastmod></url>
   <url>
     <loc>https://geo-upgrade.ru/mini-products.html</loc>
@@ -16,7 +16,7 @@
   </url>
   <url>
     <loc>https://geo-upgrade.ru/geo-shturval.html</loc>
-<lastmod>2026-11-26</lastmod>
+<lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://geo-upgrade.ru/blog-post-geo-shturval.html</loc>
@@ -24,7 +24,7 @@
   </url>
   <url>
     <loc>https://geo-upgrade.ru/about.html</loc>
-<lastmod>2026-11-26</lastmod>
+<lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://geo-upgrade.ru/contacts.html</loc>
@@ -43,7 +43,7 @@
   </url>
   <url>
     <loc>https://geo-upgrade.ru/blog-basics.html</loc>
-<lastmod>2026-11-18</lastmod>
+<lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -111,7 +111,7 @@
   </url>
   <url>
     <loc>https://geo-upgrade.ru/blog-post-geo-vs-seo.html</loc>
-<lastmod>2026-11-18</lastmod>
+<lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://geo-upgrade.ru/blog-post-digital-ghost.html</loc>
@@ -316,7 +316,7 @@
 
   <url>
     <loc>https://geo-upgrade.ru/blog-post-kogda-okupaetsya-geo.html</loc>
-<lastmod>2026-11-18</lastmod>
+<lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://geo-upgrade.ru/blog-post-chastye-oshibki-ai-vidimosti.html</loc><lastmod>2026-11-18</lastmod>
@@ -351,7 +351,7 @@
   </url>
     <url>
     <loc>https://geo-upgrade.ru/blog-post-ai-traffic-metrika.html</loc>
-<lastmod>2026-11-25</lastmod>
+<lastmod>2026-11-29</lastmod>
   </url>
 <url>
     <loc>https://geo-upgrade.ru/blog-post-chto-vhodit-v-ai-vidimost.html</loc>
@@ -372,7 +372,7 @@
   </url>
   <url>
     <loc>https://geo-upgrade.ru/case-atmosfera-idey.html</loc>
-<lastmod>2026-11-26</lastmod>
+<lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://geo-upgrade.ru/offer.html</loc>
