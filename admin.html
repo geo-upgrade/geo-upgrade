@@ -432,7 +432,7 @@ async function renderDigital(){
       const d=document.createElement('div');d.className='card';
       const top=document.createElement('div');top.className='top';
       const l=document.createElement('div');
-      l.innerHTML='<b>'+(o.product_id||'—')+' · '+(o.product_name||'продукт')+'</b><br><span class="note">'+(o.email||'—')+' · '+fmt(o.amount)+' · '+dt(o.created_at)+(o.note?' · '+o.note:'')+'</span>';
+      l.innerHTML='<b>'+(o.product_id||'—')+' · '+(o.product_name||'продукт')+'</b> <span class="badge wait" style="margin-left:6px">'+proLabel(o.product_id)+'</span><br><span class="note">'+(o.email||'—')+' · '+fmt(o.amount)+' · '+dt(o.created_at)+(o.note?' · '+o.note:'')+'</span>';
       top.appendChild(l);
       const st=document.createElement('span');
       st.className='badge '+(confirmed?'ok':'wait');
@@ -449,7 +449,7 @@ async function renderDigital(){
       }
       box.appendChild(d);
       if(confirmed){const c2=document.createElement('div');c2.className='card';
-        c2.innerHTML='<div class="top"><div><b>'+(o.product_id||'—')+' · '+(o.product_name||'')+'</b><br><span class="note">'+(o.email||'')+' · '+dt(o.paid_at||o.created_at)+(o.note?' · '+o.note:'')+'</span></div><div class="acts"></div></div>';
+        c2.innerHTML='<div class="top"><div><b>'+(o.product_id||'—')+' · '+(o.product_name||'')+'</b> <span class="badge ok" style="margin-left:6px">'+proLabel(o.product_id)+'</span><br><span class="note">'+(o.email||'')+' · '+dt(o.paid_at||o.created_at)+(o.note?' · '+o.note:'')+'</span></div><div class="acts"></div></div>';
         const dc=c2.querySelector('.acts');
         const del=document.createElement('button');del.className='btn danger';del.textContent='УДАЛИТЬ';
         del.onclick=async function(){if(!confirm('Удалить ПОДТВЕРЖДЁННУЮ покупку «'+(o.product_id||'')+'» у клиента '+(o.email||'')+'? Доступ у клиента закроется немедленно. Отменить удаление нельзя.'))return;try{await api('/rest/v1/digital_orders?id=eq.'+o.id,'DELETE');const chk=await api('/rest/v1/digital_orders?id=eq.'+o.id);const still=(chk||[]).some(function(x){return x.id===o.id});if(still){toast('База НЕ разрешила удаление (RLS): покупка осталась. Выполните SQL-политику для админов от Алисы и повторите.');return}toast('Удалено безвозвратно — из кабинета клиента исчезнет в течение минуты');await renderDigital()}catch(e){toast('Не вышло: '+e.message)}};
@@ -559,6 +559,19 @@ async function addReport(){
     await renderReports();
   }catch(e){$('rp-ok').textContent='Не вышло: '+e.message}
 }
+function srcLabel(s){
+  if(s==='dice')return 'Кубики';
+  if(s==='fabula')return 'Фабула';
+  if(s==='geo-site')return 'Сайт (кабинет)';
+  if(s==='geo-academy')return 'Академия';
+  return '— (до 18.11)';
+}
+function proLabel(pid){
+  pid=(pid||'')+'';
+  if(pid==='FAB-PRO')return 'Фабула';
+  if(pid.indexOf('DICE')===0)return 'Кубики';
+  return 'Кабинет/сайт';
+}
 async function renderUsers(){
   try{
     let arr=null,src='';
@@ -569,6 +582,9 @@ async function renderUsers(){
     const list=(arr||[]).map(function(x){
       return {id:x.uid||x.id||'',email:(x.email||'').toLowerCase(),name:x.name||x.full_name||'',created:(x.created||x.created_at||'')};
     }).filter(function(x){return x.email||x.id;});
+    let srcMap={};
+    try{const us=await api('/rest/v1/user_sources?select=email,source');(us||[]).forEach(function(x){srcMap[(x.email||'').toLowerCase()]=x.source})}catch(e){}
+    list.forEach(function(u){u.source=srcMap[(u.email||'').toLowerCase()]||((u.source||''))});
     list.sort(function(a,b){return (b.created||'').localeCompare(a.created||'')});
     const st=$('n-users');if(st)st.textContent=String(list.length);
     const sl=$('users-src');if(sl)sl.textContent=src?('/ '+src):'';
@@ -579,7 +595,7 @@ async function renderUsers(){
     if(!fl.length){box.innerHTML='<div class="panel sp">Ничего не найдено по запросу «'+q+'».</div>';return}
     fl.forEach(function(u){
       const d=document.createElement('div');d.className='card';
-      d.innerHTML='<div class="top"><div><b>'+(u.email||'(без email)')+'</b><br><span class="note">'+(u.name||'имя не указано')+(u.created?' · с '+String(u.created).slice(0,10).split('-').reverse().join('.'):'')+'</span></div><span class="mono">uid '+(u.id||'').slice(0,8)+'</span></div>';
+      d.innerHTML='<div class="top"><div><b>'+(u.email||'(без email)')+'</b><br><span class="note">'+(u.name||'имя не указано')+(u.created?' · с '+String(u.created).slice(0,10).split('-').reverse().join('.'):'')+'</span></div><span class="mono">uid '+(u.id||'').slice(0,8)+'</span> <span class="badge wait" style="margin-left:6px">'+srcLabel(u.source)+'</span></div>';
       const acts=document.createElement('div');acts.className='acts';
       const bp=document.createElement('button');bp.className='btn';bp.textContent='ПРОФИЛЬ';
       bp.onclick=function(){detailFor(u,d)};acts.appendChild(bp);
