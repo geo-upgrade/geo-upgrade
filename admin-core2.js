@@ -244,7 +244,7 @@ async function radAct(act,id){
       await api('/rest/v1/radar_clients?id=eq.'+id,'PATCH',{status:ns});
       toast(ns==='paused'?'Пауза':'Подписка включена');await renderRadar();
     }else if(act==='del'){
-      if(!confirm('Удалить запись радара «'+(r.brand||'')+'» ('+(r.email||')')+')?\nУдалится: анкета, статусы, запросы и согласование. Заявка «GEO-радар» в ЗАКАЗАХ тоже будет удалена. У клиента панель радара исчезнет. Отменить нельзя.'))return;
+      if(!confirm('Удалить запись радара «'+(r.brand||'')+'» ('+(r.email||'')+')?\nУдалится: анкета, статусы, запросы и согласование. Заявка «GEO-радар» в ЗАКАЗАХ тоже будет удалена. У клиента панель радара исчезнет. Отменить нельзя.'))return;
       await api('/rest/v1/radar_clients?id=eq.'+id,'DELETE');
       if(r.email){try{await api('/rest/v1/lab_orders?service_id=eq.radar-monthly&email=eq.'+encodeURIComponent(r.email),'DELETE')}catch(e){}}
       toast('Радар-запись удалена — у клиента панель исчезнет в течение минуты');
@@ -277,13 +277,13 @@ async function renderGeo(){
   try{
     const reqs=await api('/rest/v1/georeestr_requests?order=created_at.desc');
     let emails={};
-    try{const ul=await api('/rest/v1/rpc/admin_users_list');(ul||[]).forEach(function(u){emails[(u.uid||u.id||'')+']']=(u.email||'').toLowerCase()})}catch(e){}
+    try{const ul=await api('/rest/v1/rpc/admin_users_list');(ul||[]).forEach(function(u){emails[(u.uid||u.id||'')+'']=(u.email||'').toLowerCase()})}catch(e){}
     const box=$('geo-req-box');box.innerHTML='';
     if(!reqs.length){box.innerHTML='<div class="panel sp">Заявок пока нет.</div>'}
     else{reqs.forEach(function(x){
       const d=document.createElement('div');d.className='card';
       const top=document.createElement('div');top.className='top';
-      top.innerHTML='<div><b>'+geoType(x.business_type)+(x.business_custom?' · '+x.business_custom:'')+'</b><br><span class="note">'+(x.org_name||'')+' · '+(emails[(x.user_id||'')+']']||'email скрыт')+' · город: '+(x.city||'—')+' · '+(x.website||'')+' · '+dt(x.created_at)+' · статус: '+(x.status||'новая')+'</span></div>';
+      top.innerHTML='<div><b>'+geoType(x.business_type)+(x.business_custom?' · '+x.business_custom:'')+'</b><br><span class="note">'+(x.org_name||'')+' · '+(emails[(x.user_id||'')+'']||'email скрыт')+' · город: '+(x.city||'—')+' · '+(x.website||'')+' · '+dt(x.created_at)+' · статус: '+(x.status||'новая')+'</span></div>';
       const st=document.createElement('button');st.className='btn gold';st.textContent='СТАТУС → '+(x.status==='новая'?'В РАБОТУ':(x.status==='в работе'?'ГОТОВО':'НОВАЯ'));
       st.onclick=async function(){try{await api('/rest/v1/georeestr_requests?id=eq.'+x.id,'PATCH',{status:geoNext(x.status||'новая')});await renderGeo()}catch(e){toast('Не вышло: '+e.message)}};
       top.appendChild(st);
