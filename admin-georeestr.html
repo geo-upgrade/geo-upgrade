@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Модерация карточек · GEO-Реестр — админка GEO-Апгрейд</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{
+  --bg0:#0D0618; --bg1:#16092A; --fg:#B9E2CB; --fg-strong:#CFFFE6;
+  --acc:#00FF9C; --acc-dim:rgba(0,255,156,.65); --acc-soft:rgba(0,255,156,.12); --acc-glow:rgba(0,255,156,.2);
+  --muted:rgba(150,196,170,.82); --line:rgba(0,255,156,.22); --line-soft:rgba(150,196,170,.16);
+  --card:rgba(13,6,24,.9); --radius-pill:999px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--fg);font-family:'Exo 2',system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55;
+  background:radial-gradient(900px 420px at 15% -6%,rgba(0,255,156,.1) 0%,transparent 60%),linear-gradient(135deg,#16092A 0%,#0D0618 48%,#1B0B31 100%);
+}
+.wrap{max-width:960px;margin:0 auto;padding:26px 20px 60px}
+h1{font-size:1.3rem;color:var(--acc);margin:0 0 4px;font-family:'Orbitron','Exo 2',sans-serif}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.note{color:var(--muted);font-size:.82rem}
+.btn{
+  display:inline-block;border:none;border-radius:var(--radius-pill);cursor:pointer;background:var(--acc);color:#04140C;
+  font-weight:700;font-size:.86rem;padding:9px 18px;text-decoration:none;letter-spacing:.02em;
+  transition:all .3s cubic-bezier(.22,1,.36,1);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 22px var(--acc-glow)}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc-dim)}
+.btn.mute{background:transparent;color:var(--muted);border:1px solid var(--line-soft)}
+.btn.gold{background:#FFC857;color:#201400}
+.btn.red{background:#FF7A7A;color:#2A0505}
+.filter{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.fbtn{border:1px solid var(--line-soft);background:transparent;color:var(--muted);border-radius:var(--radius-pill);padding:7px 16px;cursor:pointer;font-family:inherit;font-size:.84rem}
+.fbtn.on{border-color:var(--acc);color:var(--acc);background:var(--acc-soft)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.item .t{color:var(--fg-strong);font-weight:600;margin-bottom:4px}
+.item .m{color:var(--muted);font-size:.86rem;margin:3px 0;word-break:break-word}
+.item pre{white-space:pre-wrap;word-break:break-word;background:rgba(13,6,24,.7);border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px;font-size:.8rem;color:var(--fg-strong);margin:8px 0}
+.pill{display:inline-block;border:1px solid var(--acc-dim);background:var(--acc-soft);color:var(--acc);border-radius:var(--radius-pill);padding:2px 12px;font-size:.74rem;font-weight:600}
+.pill.p{border-color:rgba(255,200,87,.6);background:rgba(255,200,87,.1);color:#FFC857}
+.pill.r{border-color:rgba(255,122,122,.6);background:rgba(255,122,122,.1);color:#FF7A7A}
+.empty{color:var(--muted);padding:24px 0;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;background:#150B26;border:1px solid var(--acc-dim);color:var(--fg);border-radius:12px;padding:10px 18px;font-size:.9rem;display:none;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+input.n{background:rgba(13,6,24,.7);border:1px solid var(--line);border-radius:8px;color:var(--fg-strong);padding:7px 12px;font-family:inherit;font-size:.86rem;min-width:260px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>◆ МОДЕРАЦИЯ КАРТОЧЕК · GEO-РЕЕСТР</h1>
+  <p class="sub">Заявки на подтверждение владения и правки карточек компаний. Проверка: сайт и почта должны совпадать с публичными данными компании. На одну компанию — один подтверждённый владелец.</p>
+  <div id="gate">
+    <div class="item"><div class="t">Нужен вход в админку</div>
+    <div class="m">Здесь работает тот же аккаунт администратора, что и в основной консоли: <a href="admin.html">открыть admin.html</a>, войти, затем вернуться на эту страницу.</div></div>
+  </div>
+  <div id="panels" style="display:none">
+    <div class="row"><button class="btn" id="refresh">ОБНОВИТЬ ↻</button><span class="note" id="status"></span><span style="flex:1"></span><a class="btn mute" href="admin.html">← В консоль</a></div>
+
+    <div class="sec" style="margin-top:18px"><b style="color:var(--acc)">◆ ЗАЯВКИ НА ПОДТВЕРЖДЕНИЕ ВЛАДЕНИЯ (georeestr_claims)</b></div>
+    <div class="filter" id="cf"></div>
+    <div id="claims"></div>
+
+    <div class="sec" style="margin-top:26px"><b style="color:var(--acc)">◆ ПРАВКИ КАРТОЧЕК (georeestr_edits)</b></div>
+    <div class="filter" id="ef"></div>
+    <div id="edits"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+'use strict';
+var SB = 'https://cpaevaypyplwcdjrfzpj.supabase.co';
+var KEY = 'sb_publishable_XgpZnxkWQTSSwPaP6ClKPw_YzV2r5Z-';
+var TOKEN = null;
+var NAME_OF = {};
+var claimFilter = 'pending';
+var editFilter = 'pending';
+
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ t.style.display = 'none'; }, 3000);
+}
+async function api(path, method, body){
+  var opt = { method: method || 'GET', headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + TOKEN } };
+  if (body){ opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  var r = await fetch(SB + path, opt);
+  var j = await r.json().catch(function(){ return []; });
+  if (!r.ok){ throw new Error((j && j.message) || ('HTTP ' + r.status)); }
+  return j;
+}
+async function loadNames(){
+  try{
+    var r = await fetch('https://api.github.com/repos/geo-upgrade/georeestr/contents/data.js?ref=main', { headers:{'Accept':'application/vnd.github.v3+json'} });
+    if (!r.ok) return;
+    var j = await r.json();
+    var src = decodeURIComponent(escape(atob(j.content || '')));
+    var d = new Function(src + ';return window.GEOREESTR_DEMO;')();
+    if (d && d.companies) d.companies.forEach(function(c){ NAME_OF[c.id] = c.name; });
+  }catch(e){}
+}
+function nameOf(id){
+  return NAME_OF[id] || id;
+}
+function dt(s){
+  return s ? String(s).slice(0, 16).replace('T', ' ') : '';
+}
+function pill(status){
+  if (status === 'approved') return '<span class="pill">ОДОБРЕНО</span>';
+  if (status === 'rejected') return '<span class="pill r">ОТКЛОНЕНО</span>';
+  return '<span class="pill p">НА ПРОВЕРКЕ</span>';
+}
+function esc(s){
+  var d = document.createElement('div');
+  d.textContent = s == null ? '' : String(s);
+  return d.innerHTML;
+}
+function filters(host, val, list, cb){
+  host.innerHTML = '';
+  list.forEach(function(x){
+    var b = document.createElement('button');
+    b.className = 'fbtn' + (x[0] === val ? ' on' : '');
+    b.textContent = x[1];
+    b.onclick = function(){ cb(x[0]); };
+    host.appendChild(b);
+  });
+}
+
+async function decide(kind, id, status){
+  var note = null;
+  if (status === 'rejected'){
+    note = prompt('Причина отклонения (покажется автору заявки):') || '';
+  }
+  var upd = { status: status, reviewed_at: new Date().toISOString() };
+  if (note) upd.note = note;
+  try{
+    await api('/rest/v1/' + kind + '?id=eq.' + id, 'PATCH', upd);
+    toast(status === 'approved' ? 'Одобрено' : 'Отклонено');
+    await render();
+  }catch(e){ toast('Не вышло: ' + e.message); }
+}
+
+function renderClaims(list){
+  var box = document.getElementById('claims');
+  var shown = list.filter(function(x){ return claimFilter === 'all' ? true : x.status === claimFilter; });
+  if (!shown.length){ box.innerHTML = '<div class="empty">В этом фильтре заявок нет.</div>'; return; }
+  box.innerHTML = '';
+  shown.forEach(function(x){
+    var d = document.createElement('div');
+    d.className = 'item';
+    var role = { owner:'владелец', employee:'сотрудник', agency:'агентство' }[x.role] || x.role;
+    var h = '<div class="t">' + esc(nameOf(x.company_id)) + ' · ' + pill(x.status) + '</div>';
+    h += '<div class="m">Заявитель: <b>' + esc(x.email || '—') + '</b> · ' + esc(role) + ' · ' + esc(x.contact_name || '—') + ' · тел: ' + esc(x.phone || '—') + ' · сайт: ' + esc(x.website || '—') + ' · ' + esc(dt(x.created_at)) + '</div>';
+    if (x.message) h += '<div class="m">Пояснение: ' + esc(x.message) + '</div>';
+    if (x.note) h += '<div class="m">Заметка модератора: ' + esc(x.note) + '</div>';
+    if (x.status === 'pending'){
+      h += '<div class="row"><button class="btn gold" data-a="approved">ПОДТВЕРДИТЬ ВЛАДЕНИЕ</button><button class="btn red" data-r="rejected">ОТКЛОНИТЬ</button><span class="note">после одобрения компания получит метку на своей странице</span></div>';
+    }
+    d.innerHTML = h;
+    if (x.status === 'pending'){
+      d.querySelector('[data-a]').onclick = function(){ decide('georeestr_claims', x.id, 'approved'); };
+      d.querySelector('[data-r]').onclick = function(){ decide('georeestr_claims', x.id, 'rejected'); };
+    }
+    box.appendChild(d);
+  });
+}
+
+function renderEdits(list){
+  var box = document.getElementById('edits');
+  var shown = list.filter(function(x){ return editFilter === 'all' ? true : x.status === editFilter; });
+  if (!shown.length){ box.innerHTML = '<div class="empty">В этом фильтре правок нет.</div>'; return; }
+  box.innerHTML = '';
+  shown.forEach(function(x){
+    var d = document.createElement('div');
+    d.className = 'item';
+    var p = x.payload || {};
+    var keys = Object.keys(p);
+    var h = '<div class="t">' + esc(nameOf(x.company_id)) + ' · ' + pill(x.status) + '</div>';
+    h += '<div class="m">Автор: <b>' + esc(x.email || '—') + '</b> · ' + esc(dt(x.created_at)) + '</div>';
+    if (keys.length){
+      var rows = keys.map(function(k){
+        var val = String(p[k]);
+        var isUrl = k === 'website' || k === 'tg' || k === 'vk';
+        return '<div class="m"><b>' + esc(k) + '</b>: ' + (isUrl ? '<a href="' + esc(val) + '" target="_blank" rel="noopener">' + esc(val) + '</a>' : esc(val)) + '</div>';
+      });
+      h += '<div style="margin-top:6px">' + rows.join('') + '</div>';
+    }
+    if (x.note) h += '<div class="m">Заметка модератора: ' + esc(x.note) + '</div>';
+    if (x.status === 'pending'){
+      h += '<div class="row"><button class="btn gold" data-a="1">ОДОБРИТЬ И ОПУБЛИКОВАТЬ</button><button class="btn red" data-r="1">ОТКЛОНИТЬ</button><span class="note">одобренная правка станет видна на странице компании</span></div>';
+    }
+    d.innerHTML = h;
+    if (x.status === 'pending'){
+      d.querySelector('[data-a]').onclick = function(){ decide('georeestr_edits', x.id, 'approved'); };
+      d.querySelector('[data-r]').onclick = function(){ decide('georeestr_edits', x.id, 'rejected'); };
+    }
+    box.appendChild(d);
+  });
+}
+
+async function render(){
+  var st = document.getElementById('status');
+  try{
+    var cl = await api('/rest/v1/georeestr_claims?select=*&order=created_at.desc&limit=200');
+    renderClaims(cl || []);
+  }catch(e){ st.textContent = 'Заявки: ' + e.message; }
+  try{
+    var ed = await api('/rest/v1/georeestr_edits?select=*&order=created_at.desc&limit=200');
+    renderEdits(ed || []);
+  }catch(e){ st.textContent = 'Правки: ' + e.message; }
+  st.textContent = 'Обновлено ' + dt(new Date().toISOString());
+}
+
+function init(){
+  var s = null;
+  try{ s = JSON.parse(localStorage.getItem('geo_lab_admin_auth') || 'null'); }catch(e){}
+  if (!s || !s.token){ return; }
+  TOKEN = s.token;
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('panels').style.display = 'block';
+  filters(document.getElementById('cf'), claimFilter, [['pending','На проверке'],['approved','Одобрено'],['rejected','Отклонено'],['all','Все']], function(v){ claimFilter = v; render(); });
+  filters(document.getElementById('ef'), editFilter, [['pending','На проверке'],['approved','Одобрено'],['rejected','Отклонено'],['all','Все']], function(v){ editFilter = v; render(); });
+  document.getElementById('refresh').onclick = render;
+  loadNames().then(render);
+}
+init();
+})();
+</script>
+</body>
+</html>
