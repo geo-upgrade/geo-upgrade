@@ -1,406 +1,201 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>ADMIN · GEO-Лаборатория — GEO-Апгрейд</title>
+<title>Админка — GEO-Апгрейд</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&family=Orbitron:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#100826;--panel:#1E1246;--panel2:#241950;--neon:#9D7BFF;--cyan:#00E5FF;--gold:#D4AF37;--goldb:#FFD66E;--txt:#B8BCC6;--dim:#8A86A0;--purp:#B794FF;--pink:#FF4FD8}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(1200px 600px at 20% -10%,#2C1458 0%,transparent 60%),radial-gradient(900px 500px at 90% 110%,#1A0E3C 0%,transparent 55%),var(--bg);color:var(--txt);font-family:'Exo 2',system-ui,sans-serif;min-height:100vh;padding:26px 16px 60px}
-.wrap{max-width:1060px;margin:0 auto}
-.kicker{font-family:Orbitron;font-size:11px;letter-spacing:.28em;color:var(--neon);text-transform:uppercase}
-h1{font-family:Orbitron;color:#fff;font-size:26px;letter-spacing:.04em;margin-top:6px}
-.sub{font-size:13px;color:var(--purp);margin-top:8px}
-.glow{height:2px;background:linear-gradient(90deg,transparent,#00E5FF,#FFD66E,rgba(0,229,255,.4),transparent);margin:14px 0 22px;border:0}
-.panel{background:rgba(30,18,70,.86);border:1px solid rgba(157,123,255,.35);border-radius:16px;padding:16px;box-shadow:0 0 24px rgba(0,229,255,.08),inset 0 0 30px rgba(0,0,0,.25)}
+:root{--bg:#0b0f14;--panel:#111823;--panel2:#0f1620;--line:rgba(255,255,255,.08);--tx:#E8EDF5;--tx2:#A9B6C7;--mute:#7d8ea3;--gold:#FFD67E;--goldb:#F4C863;--grn:#9AE6B4;--red:#FF9E9E;--blu:#9EC4FF;--vlt:#C4A9FF;--cy:#9EF0E4;--fnt:'Manrope',system-ui,Segoe UI,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--fnt);font-size:15px;line-height:1.55}
+a{color:var(--goldb);text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.brand .lg{font-weight:800;letter-spacing:.5px}
+.brand .lg i{color:var(--goldb);font-style:normal}
+.brand small{color:var(--mute);font-weight:600}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabbtn{background:#0d141d;border:1px solid var(--line);color:var(--tx2);padding:8px 14px;border-radius:10px;font:600 12px var(--mono);letter-spacing:.5px;cursor:pointer}
+.tabbtn.on{color:var(--goldb);border-color:rgba(244,200,99,.45);background:rgba(244,200,99,.07)}
+.tabpanel{display:none}
+.tabpanel.on{display:block}
+.sec{margin:18px 0 10px;font:700 12px var(--mono);letter-spacing:1.2px;color:var(--mute)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 .panel.gold{border-color:rgba(212,175,55,.5);box-shadow:0 0 24px rgba(255,214,110,.10)}
-.sec{font-family:Orbitron;font-size:11px;letter-spacing:.12em;color:var(--purp);margin:26px 0 10px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-input,select,textarea{background:#120A2E;border:1px solid #4A3A78;border-radius:12px;color:#fff;font-family:'Exo 2';font-size:13px;padding:11px 13px;width:100%}
-input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 12px rgba(0,229,255,.25)}
-label{display:block;font-size:10.5px;letter-spacing:.08em;color:var(--dim);font-family:Orbitron;margin:10px 0 5px;text-transform:uppercase}
-.btn{display:inline-block;font-family:Orbitron;font-size:12px;letter-spacing:.08em;padding:11px 16px;border-radius:14px;border:1px solid rgba(0,229,255,.5);background:#150B26;color:#fff;cursor:pointer}
-.btn:hover{box-shadow:0 0 14px rgba(0,229,255,.35)}
-.btn.gold{border-color:var(--gold);color:var(--goldb)}
-.btn.mute{border-color:#4A3A78;color:var(--dim)}
-.btn.danger{border-color:rgba(255,79,216,.6);color:var(--pink)}
-.err{color:var(--pink);font-size:12.5px;margin-top:9px;min-height:16px}
-.ok{color:var(--cyan);font-size:12.5px;margin-top:9px}
-.card{border:1px solid rgba(157,123,255,.3);border-radius:14px;padding:13px 14px;background:rgba(36,25,80,.55);margin-top:10px}
-.card .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
-.card b{color:#fff;font-family:Orbitron;font-size:13.5px;letter-spacing:.03em}
-.note{font-size:12px;color:var(--txt)}
-.badge{font-family:Orbitron;font-size:10px;letter-spacing:.1em;padding:5px 10px;border-radius:999px;border:1px solid}
-.badge.ok{color:var(--goldb);border-color:var(--gold);background:rgba(255,214,110,.08)}
-.badge.wait{color:var(--cyan);border-color:rgba(0,229,255,.55);background:rgba(0,229,255,.06)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+input,textarea,select{background:#0d141d;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:9px 12px;font:14px var(--fnt);width:100%}
+input:focus,textarea:focus{outline:none;border-color:rgba(244,200,99,.5)}
+.btn{display:inline-block;background:#182130;border:1px solid var(--line);color:var(--tx);padding:9px 16px;border-radius:10px;font:700 13px var(--fnt);cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.gold{background:linear-gradient(135deg,#F4C863,#E0A83C);color:#201505;border-color:transparent}
+.btn.red{color:#FFB3B3;border-color:rgba(255,120,120,.4)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.note{font:12px var(--mono);color:var(--mute)}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat .b{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:110px}
+.stat .b small{display:block;color:var(--mute);font:11px var(--mono)}
+.stat .b b{font-size:20px;color:var(--goldb)}
+.tabs{display:flex;gap:6px;margin:14px 0}
+.tabs .t{flex:1;background:#0d141d;border:1px solid var(--line);border-radius:10px 10px 0 0;padding:9px 6px;color:var(--tx2);font:600 11px var(--mono);text-align:center;cursor:pointer}
+.tabs .t.on{color:var(--goldb);border-color:rgba(244,200,99,.4);background:rgba(244,200,99,.06)}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+th{font:600 11px var(--mono);color:var(--mute);text-align:left;border-bottom:1px solid var(--line);padding:6px 4px;letter-spacing:.5px}
+td{border-bottom:1px solid rgba(255,255,255,.05);padding:7px 4px;vertical-align:top}
+td .mono{font:12px var(--mono);color:var(--tx2)}
+td .money{font:600 12px var(--mono);color:var(--goldb)}
+.badge{display:inline-block;padding:2px 8px;border-radius:8px;border:1px solid var(--line);font:600 10px var(--mono);color:var(--tx2)}
+.badge.grn{color:var(--grn);border-color:rgba(120,220,160,.35)}
+.badge.red{color:#FF9E9E;border-color:rgba(255,120,120,.4)}
+.badge.gold{color:var(--goldb);border-color:rgba(244,200,99,.4)}
+.badge.blu{color:var(--blu);border-color:rgba(120,180,255,.35)}
 .badge.dn{color:#FF9E9E;border-color:rgba(255,120,120,.4)}
 .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.mono{font-family:monospace;font-size:11px;color:var(--dim)}
-.sp{font-size:11.5px;color:var(--dim);margin-top:14px}
-.stat{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
-.stat .b{flex:1;min-width:130px;background:rgba(18,10,46,.8);border:1px solid rgba(0,229,255,.25);border-radius:12px;padding:11px 13px}
-.stat .b span{display:block;font-family:Orbitron;font-size:10px;color:var(--dim);letter-spacing:.12em}
-.stat .b b{font-size:20px;color:var(--goldb)}
-
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px;position:sticky;top:8px;z-index:20;background:rgba(16,8,38,.93);padding:8px;border-radius:14px;border:1px solid rgba(157,123,255,.25);backdrop-filter:blur(6px)}
-.tabbtn{font-family:Orbitron;font-size:10.5px;letter-spacing:.1em;padding:10px 14px;border-radius:12px;border:1px solid rgba(157,123,255,.4);background:#150B26;color:var(--dim);cursor:pointer}
-.tabbtn:hover{color:#fff}
-.tabbtn.active{color:#fff;border-color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.3);background:#241950}
-.tabpanel{display:none}
-.tabpanel.active{display:block}
-.udcard{border-color:rgba(0,229,255,.45)}
-.udh{font-family:Orbitron;font-size:10px;letter-spacing:.14em;color:var(--cyan);margin:14px 0 6px;text-transform:uppercase}
-.udh:first-child{margin-top:0}
-.udline{font-size:12.5px;margin:2px 0}
-.udline b{color:#fff}
-.udmsg{font-size:12.5px;color:#fff;margin:3px 0;word-break:break-word}
-.udmsg .who{color:var(--cyan);font-weight:700}
-.udmsg .tm{color:var(--dim);font-size:10.5px}
-.udclose{float:right;margin-left:10px}
-.hide{display:none}
-.foot{margin-top:34px;text-align:center;font-family:Orbitron;font-size:9.5px;letter-spacing:.14em;color:var(--dim)}
+details summary{cursor:pointer;color:var(--tx2);font-weight:600}
+details{margin:8px 0}
+details pre{white-space:pre-wrap;font:12px var(--mono);background:#0a0f16;border:1px solid var(--line);border-radius:10px;padding:10px;overflow:auto}
+footer{margin-top:26px;color:var(--mute);font:12px var(--mono)}
+@media(max-width:640px){td .mono{font-size:11px}.stat .b{min-width:90px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="kicker">Lab Console · внутренний доступ</div>
-  <h1>ADMIN · GEO-ЛАБОРАТОРИЯ</h1>
-  <div class="sub">Заказы, клиенты и отчёты — общая база Supabase с сайтом и приложением.</div>
-  <hr class="glow">
+<div class="brand"><span class="lg">GEO-<i>АПГРЕЙД</i></span><small>АДМИНКА</small></div>
+<div class="note">dashboard · orders · users · broadcasts · radar</div>
 
-  <!-- ВХОД -->
-  <div id="f-auth" class="panel gold" style="max-width:520px">
-    <div class="kicker" style="color:var(--goldb)">Вход лаборатории</div>
-    <label for="au-email">email</label>
-    <input id="au-email" type="email" autocomplete="email">
-    <label for="au-pass">пароль</label>
-    <input id="au-pass" type="password" autocomplete="current-password">
-    <div class="err" id="au-err"></div>
-    <div class="row" style="margin-top:14px">
-      <button class="btn gold" id="au-login">ВОЙТИ →</button>
-    </div>
-    <div class="sp">Аккаунт без прав администратора увидит сообщение «нет доступа». Права выдаются SQL: admins ← твой email.</div>
+<!-- ВХОД -->
+<div id="f-auth" class="panel" style="margin-top:16px">
+  <div class="sec" style="margin-top:0">ВХОД В АДМИНКУ</div>
+  <div class="row"><input id="a-email" type="email" placeholder="email"></div>
+  <div class="row"><input id="a-pass" type="password" placeholder="пароль"></div>
+  <div class="row"><button class="btn gold" id="a-btn">ВОЙТИ →</button><span class="note" id="a-st"></span></div>
+</div>
+
+<!-- ПАНЕЛЬ -->
+<div id="f-panel" class="panel" style="margin-top:16px;display:none">
+  <div class="tabs">
+    <div class="t on" data-tab="tab-app">ЗАЯВКИ</div>
+    <div class="t" data-tab="tab-stat">СТАТЫ</div>
+    <div class="t" data-tab="tab-users">ПОЛЬЗОВАТЕЛИ</div>
+    <div class="t" data-tab="tab-uns">АНКЕТЫ</div>
+    <div class="t" data-tab="tab-bc">РАССЫЛКА</div>
+    <div class="t" data-tab="tab-dig">ЦИФРОВЫЕ</div>
+    <div class="t" data-tab="tab-radar">РАДАР</div>
   </div>
-
-  <!-- ПАНЕЛЬ -->
-  <div id="dash" class="hide">
-    <div class="stat">
-      <div class="b"><span>ЗАЯВКИ ВСЕГО</span><b id="n-all">0</b></div>
-      <div class="b"><span>НА ПРОВЕРКЕ</span><b id="n-wait">0</b></div>
-      <div class="b"><span>ПОДТВЕРЖДЕНО</span><b id="n-ok">0</b></div>
-      <div class="b"><span>КЛИЕНТОВ</span><b id="n-cli">0</b></div>
-      <div class="b"><span>ЦИФРОВЫЕ · ЖДУТ</span><b id="n-dig">0</b></div>
-      <div class="b"><span>РАДАР · АКТИВНЫХ</span><b id="n-rad">0</b></div>
-      <div class="b"><span>ПОЛЬЗОВАТЕЛИ</span><b id="n-users">0</b></div>
-    </div>
-
-    <div class="tabs">
-      <button class="tabbtn" data-tab="tab-dash">ДАШБОРД</button>
-      <button class="tabbtn active" data-tab="tab-ord">ЗАКАЗЫ УСЛУГ</button>
-      <button class="tabbtn" data-tab="tab-app">ЗАКАЗЫ ИЗ ПРИЛОЖЕНИЙ</button>
-      <button class="tabbtn" data-tab="tab-dig">ЦИФРОВЫЕ</button>
-<button class="tabbtn" data-tab="tab-radar">РАДАР</button>
-      <button class="tabbtn" data-tab="tab-cli">КЛИЕНТЫ</button>
-      <button class="tabbtn" data-tab="tab-users">ПОЛЬЗОВАТЕЛИ</button>
-      <button class="tabbtn" data-tab="tab-rep">ОТЧЁТЫ</button>
-      <button class="tabbtn" data-tab="tab-chat">LABCHAT</button>
-      <button class="tabbtn" data-tab="tab-geo">GEO-Реестр</button>
-    </div>
-
-    <div id="tab-dash" class="tabpanel">
-    <div class="sec">◆ ДАШБОРД · СВОДКА</div>
-    <div class="row"><button class="btn" id="dash-refresh">ОБНОВИТЬ ↻</button><span class="note">сводка из базы: услуги + цифровые покупки</span></div>
-    <div id="dash-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:12px 0"></div>
-    <div id="dash-note" class="sp"></div>
-    </div>
-
-    <div id="tab-ord" class="tabpanel active">
-    <div class="sec">◆ ЗАКАЗЫ · LAB_ORDERS</div>
-    <div class="row">
-      <select id="ord-filter" style="max-width:230px">
-        <option value="all">Все статусы</option>
-        <option value="pending">На проверке</option>
-        <option value="paid_check">Чек получен</option>
-        <option value="confirmed">Подтверждено</option>
-        <option value="work">В работе</option>
-        <option value="ready">Готово</option>
-        <option value="done">Завершено</option>
-        <option value="cancel">Отменено</option>
-      </select>
-      <button class="btn" id="ord-refresh">ОБНОВИТЬ ↻</button>
-      <button class="btn mute" id="ord-csv">CSV ↓</button>
-    </div>
-    <div id="ord-box"></div>
-    </div>
-
-    <div id="tab-app" class="tabpanel">
-    <div class="sec">◆ ЗАКАЗЫ ИЗ ПРИЛОЖЕНИЙ · APP_ORDERS</div>
-    <div class="row">
-      <select id="app-filter" style="max-width:230px">
-        <option value="all">Все продукты</option>
-        <option value="geoapp">GEO-Апгрейд (услуги)</option>
-        <option value="academy">ГеоАкадемия</option>
-        <option value="dice">Кости</option>
-        <option value="fabula">Фабула</option>
-      </select>
-      <button class="btn" id="app-refresh">ОБНОВИТЬ ↻</button>
-      <button class="btn mute" id="app-csv">CSV ↓</button>
-      <span class="note">Без контактов: <b id="app-noc">0</b></span>
-    </div>
-    <div id="app-box"></div>
-    <details class="panel"><summary>SQL: создать таблицу app_orders (один раз в Supabase SQL Editor → Run)</summary><pre style="white-space:pre-wrap;font-size:12px">create table if not exists app_orders (
-  id bigint generated by default as identity primary key,
-  n bigint,
-  t timestamptz not null default now(),
-  product text not null default 'geoapp',
-  page text,
-  source text,
-  service text,
-  name text,
-  email text,
-  phone text,
-  company text,
-  website text,
-  message text,
-  has_contact boolean not null default false,
-  ip text,
-  created_at timestamptz not null default now()
+  <div class="row"><button class="btn" id="geo-refresh">ОБНОВИТЬ ↻</button><span class="note" id="geo-status"></span></div>
+  <div class="row"><a class="btn mute" href="admin-georeestr.html">МОДЕРАЦИЯ КАРТОЧЕК · ЗАЯВКИ И ПРАВКИ ↗</a></div>
+  <div id="tab-app" class="tabpanel on">
+    <div class="sec">ЗАЯВКИ (app_orders)</div>
+    <div class="stat" id="app-stats"></div>
+    <div id="app-list"></div>
+  </div>
+  <div id="tab-stat" class="tabpanel">
+    <div class="sec">СТАТИСТИКА</div>
+    <div class="stat" id="stat-stats"></div>
+    <div id="stat-rows"></div>
+  </div>
+  <div id="tab-users" class="tabpanel">
+    <div class="sec">ПОЛЬЗОВАТЕЛИ (profiles)</div>
+    <div class="row"><input id="u-q" placeholder="поиск по email / имени"></div>
+    <div class="stat" id="u-stats"></div>
+    <div id="u-list"></div>
+    <div class="sp">«УДАЛИТЬ ПОЛЬЗОВАТЕЛЯ» — mark deleted: создаёт отложенный 5-минутный бан; отмена возможна кнопкой «ОТМЕНИТЬ БАН».</div>
+  </div>
+  <div id="tab-uns" class="tabpanel">
+    <div class="sec">АНКЕТЫ (surveys)</div>
+    <div class="stat" id="uns-stats"></div>
+    <div id="uns-list"></div>
+  </div>
+  <div id="tab-bc" class="tabpanel">
+    <div class="sec">РАССЫЛКА (broadcast)</div>
+    <details class="panel">
+      <summary>Показать SQL для таблиц (выполнить один раз в SQL Editor)</summary>
+      <pre style="white-space:pre-wrap;font-size:12px">create table if not exists app_orders (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  name text, phone text, email text, want text,
+  payload jsonb default '{}'
+);
+create table if not exists broadcast (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  title text, body text
 );
 alter table app_orders enable row level security;
-create policy "app_orders_select_authenticated"
-  on app_orders for select to authenticated using (true);
-alter publication supabase_realtime add table app_orders;
--- проверка:
-select count(*) from app_orders;</pre></details>
-    </div>
-<div id="tab-dig" class="tabpanel">
-    <div class="sec">◆ ЦИФРОВЫЕ ПРОДУКТЫ · DIGITAL_ORDERS</div>
-    <div class="row">
-      <select id="dig-filter" style="max-width:230px">
-        <option value="all">Все статусы</option>
-        <option value="pending">Ожидают</option>
-        <option value="confirmed">Подтверждено</option>
-      </select>
-      <button class="btn" id="dig-refresh">ОБНОВИТЬ ↻</button>
-      <button class="btn mute" id="dig-csv">CSV ↓</button>
-    </div>
-    <div id="dig-box"></div>
-    <div class="panel" style="margin-top:14px">
-      <div class="row">
-        <div style="flex:1;min-width:200px"><label>email клиента</label><input id="dg-email" type="email"></div>
-        <div style="flex:1.4;min-width:220px"><label>продукт</label><select id="dg-product">
-          <option value="A10">A10 · Курс «Проверь бренд в ИИ за вечер» · 990 ₽</option>
-          <option value="A1">A1 · Чек-лист «Проверь бренд в нейросетях» · 190 ₽</option>
-          <option value="A2">A2 · 20 промптов для AI-видимости · 150 ₽</option>
-          <option value="A3">A3 · Шаблон AI-Паспорта компании · 490 ₽</option>
-        </select></div>
-      </div>
-      <div class="row">
-        <div style="flex:1;min-width:150px"><label>сумма (₽)</label><input id="dg-amount" type="number" value="990"></div>
-        <div style="flex:2;min-width:200px"><label>заметка (СБП чек № / подарок / тест-драйв)</label><input id="dg-note"></div>
-      </div>
-      <div class="row" style="margin-top:12px"><button class="btn gold" id="dg-add">ВЫДАТЬ ВРУЧНУЮ (сразу подтверждено)</button><button class="btn mute" id="dg-add-pend">В ОЖИДАНИЕ</button><span class="ok" id="dg-ok"></span></div>
-      <div class="sp">Оплата по собственной ссылке Точки каждого продукта — сверяй с выпиской. «Вручную» — для СБП, подарков и бэктестов; подтверждение открывает продукт в кабинете клиента.</div>
-    </div>
-    <div id="dig-paid" style="margin-top:12px"></div>
-    </div>
-
-    <div id="tab-radar" class="tabpanel">
-    <div class="sec">◆ GEO-РАДАР · ПОДПИСКА · RADAR_CLIENTS</div>
-    <div class="row">
-      <button class="btn" id="rad-refresh">ОБНОВИТЬ ↻</button>
-      <span class="note">Статусы: NEW — анкета получена · CONFIGURED — запросы отправлены на согласование · APPROVED — клиент согласовал · ACTIVE — подписка активна · PAUSED — пауза</span>
-    </div>
-    <div id="radar-box"></div>
-    </div>
-
-    <div id="tab-cli" class="tabpanel">
-    <div class="sec">◆ КЛИЕНТЫ · LAB_ORDERS + PROFILES</div>
-    <div id="cli-box"></div>
-    </div>
-
-    <div id="tab-users" class="tabpanel">
-    <div class="sec">◆ ПОЛЬЗОВАТЕЛИ · РЕГИСТРАЦИЯ</div>
-    <div class="row">
-      <button class="btn" id="users-refresh">ОБНОВИТЬ ↻</button>
-      <input id="users-search" placeholder="поиск по email или имени" style="max-width:250px">
-      <button class="btn mute" id="users-csv">CSV ↓</button>
-      <span class="mono" id="users-src"></span>
-    </div>
-    <div id="users-box"></div>
-<div class="sec" style="margin-top:18px">◆ ТЁПЛЫЕ · АНКЕТА ЕСТЬ, ПОКУПОК НЕТ</div>
-    <div class="row"><button class="btn" id="warm-refresh">ОБНОВИТЬ ↻</button><span class="note" id="warm-cnt"></span></div>
-    <div id="warm-box"></div>
-        <div class="sp">«УДАЛИТЬ АККАУНТ» стирает регистрацию и все данные клиента безвозвратно (функция admin_delete_user уже выполнена — SQL прогнан). Админские аккаунты удалять нельзя — защита есть и в функции, и тут.</div>
-    </div>
-
-    <div id="tab-rep" class="tabpanel">
-    <div class="sec">◆ ОТЧЁТЫ · LAB_REPORTS</div>
-    <div class="panel">
-      <div class="row">
-        <div style="flex:1;min-width:200px"><label>email клиента</label><input id="rp-email" type="email"></div>
-        <div style="flex:1;min-width:200px"><label>название</label><input id="rp-name" placeholder="GEO-Зеркало — отчёт"></div>
-      </div>
-      <div class="row">
-        <div style="flex:1;min-width:200px"><label>ссылка на файл (url или путь)</label><input id="rp-url" placeholder="otchet-dafna-2026-11-03.pdf"></div>
-        <div style="min-width:120px"><label>дата</label><input id="rp-date" placeholder="03.11.2026"></div>
-      </div>
-      <label>комментарий</label>
-      <input id="rp-note">
-      <div class="row" style="margin-top:12px"><button class="btn gold" id="rp-add">ВЫДАТЬ ОТЧЁТ →</button><span class="ok" id="rp-ok"></span></div>
-    </div>
-    <div id="rp-box" style="margin-top:12px"></div>
-    </div>
-
-    <div id="tab-chat" class="tabpanel">
-    <div class="sec">◆ LABCHAT · ПЕРЕПИСКА С КЛИЕНТАМИ</div>
-    <div class="row"><button class="btn" id="lc-refresh">ОБНОВИТЬ ↻</button><span class="note">автообновление каждые 20 секунд</span><b id="lc-status" style="color:#00F0FF;font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.08em"></b></div>
-    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-top:12px">
-      <div id="lc-list" style="flex:1;min-width:260px;max-width:380px"></div>
-      <div id="lc-conv" style="flex:2;min-width:320px;border:1px solid rgba(157,123,255,.25);border-radius:14px;padding:14px;max-height:480px;overflow-y:auto"></div>
-    </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:flex-end">
-      <textarea id="lc-input" rows="2" placeholder="Ответ лаборатории клиенту…" style="flex:1;min-width:260px;background:rgba(255,255,255,.04);border:1px solid rgba(157,123,255,.35);border-radius:12px;color:#fff;padding:10px 14px;font:inherit;resize:vertical"></textarea>
-      <button class="btn gold" id="lc-send">ОТПРАВИТЬ</button>
-    </div>
-    </div>
-
-    <div id="tab-geo" class="tabpanel">
-    <div class="sec">◆ GEO-Реестр · ЗАЯВКИ НА БЕСПЛАТНОЕ ИССЛЕДОВАНИЕ</div>
-    <div class="row"><button class="btn" id="geo-refresh">ОБНОВИТЬ ↻</button><span class="note" id="geo-status"></span></div>
-    <div id="geo-req-box" style="margin-top:12px"></div>
-    <div class="sec" style="margin-top:20px">◆ GEO-Реестр · АНКЕТЫ ОРГАНИЗАЦИЙ</div>
-    <div id="geo-prof-box" style="margin-top:12px"></div>
-    <div class="sec" style="margin-top:20px">◆ GEO-Реестр · РЕГИСТРАЦИИ (ПОСЛЕДНИЕ 15)</div>
-    <div id="geo-users-box" style="margin-top:12px"></div>
-    </div>
-
-    <div class="row" style="margin-top:26px">
-      <button class="btn mute" id="out">ВЫЙТИ</button>
-      <span class="mono" id="who"></span>
-    </div>
+alter table broadcast enable row level security;
+create policy app_orders_read on app_orders for select using ((select count(*) from admins where user_id=auth.uid())&gt;0);
+create policy broadcast_read on broadcast for select using ((select count(*) from admins where user_id=auth.uid())&gt;0);</pre>
+    </details>
+    <div id="bc-list"></div>
   </div>
-
-  <div class="foot">GEO-UPGRADE.RU · LAB CONSOLE · НЕ ДЛЯ ПОИСКА</div>
+  <div id="tab-dig" class="tabpanel">
+    <div class="sec">ЦИФРОВЫЕ</div>
+    <div id="dig-list"></div>
+  </div>
+  <div id="tab-radar" class="tabpanel">
+    <div class="sec">РАДАР</div>
+    <div id="radar-list"></div>
+  </div>
 </div>
-<script src="admin-core.js"></script>
-<script src="admin-core2.js"></script>
+
+<footer>GEO-Апгрейд · админка v3.7 · supabase-js UMD · geolab</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>/* GEO-Апгрейд · fix: magic-link/recovery подхват + авто-refresh сессии */
 (function(){
   function ssave(j,email){try{localStorage.setItem('geo_lab_admin_auth',JSON.stringify({token:j.access_token,refresh:j.refresh_token,uid:(j.user||{}).id,email:email,at:Date.now()}))}catch(_){}}
-  function fromHash(){
-    if(!location.hash||location.hash.indexOf('access_token')<0)return false;
-    var p=new URLSearchParams(location.hash.slice(1));
-    var at=p.get('access_token'),rt=p.get('refresh_token');
-    if(!at)return false;
-    var em=p.get('email')||'admin';
-    ssave({access_token:at,refresh_token:rt,user:{}},em);
-    try{history.replaceState(null,'',location.pathname)}catch(_){}
-    return true;
-  }
-  async function refreshLoop(){
+  const SB=window.supabase.createClient('https://cpaevaypyplwcdjrfzpj.supabase.co','sb_publishable_XgpZnxkWQTSSwPaP6ClKPw_YzV2r5Z-',{auth:{storageKey:'georeestr_auth',persistSession:true}});
+  window.SB=SB;
+  (function boot(){
     try{
-      var s=JSON.parse(localStorage.getItem('geo_lab_admin_auth')||'null');
-      if(!s||!s.refresh)return;
-      var age=Date.now()-(s.at||0);
-      if(age<25*60*1000)return;
-      var r=await fetch('https://cpaevaypyplwcdjrfzpj.supabase.co/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':'sb_publishable_XgpZnxkWQTSSwPaP6ClKPw_YzV2r5Z-','Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh})});
-      var j=await r.json().catch(function(){return{}});
-      if(r.ok&&j.access_token)ssave({access_token:j.access_token,refresh_token:j.refresh_token||s.refresh,user:{}},s.email);
+      const raw=localStorage.getItem('geo_lab_admin_auth');
+      if(raw){
+        const s=JSON.parse(raw);
+        if(s&&s.refresh_token&&Date.now()-(s.at||0)<43200000){SB.auth.setSession({access_token:s.token,refresh_token:s.refresh_token})}
+      }
     }catch(_){}
-  }
-  if(fromHash()){
-    setTimeout(function(){location.reload()},80);
-  }else{
-    refreshLoop();
-    setInterval(refreshLoop,15*60*1000);
-  }
+  })();
+  SB.auth.onAuthStateChange(function(ev,ses){
+    if((ev==='TOKEN_REFRESHED'||ev==='SIGNED_IN')&&ses){
+      const raw=JSON.parse(localStorage.getItem('geo_lab_admin_auth')||'{}');
+      ssave(ses,raw.email);
+    }
+    if(ev==='SIGNED_OUT'){try{localStorage.removeItem('geo_lab_admin_auth')}catch(_){}}
+  });
+  setInterval(function(){SB.auth.getSession().then(function(r){if(r&&r.data&&r.data.session){}})},60000);
 })();
 </script>
 
 <script>
 /* LabChat в админке: список диалогов + ответы клиентам. */
 (function(){
-  'use strict';
-  const lcEsc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
-  let lcRows=[],lcSel='';
-  function lcDialogs(){
-    const m=new Map();
-    lcRows.forEach(function(r){
-      const k=String(r.email||'').toLowerCase();
-      const cur=m.get(k);
-      if(!cur)m.set(k,{email:k,last:r,unread:(r.sender==='client'&&!r.read_by_lab)?1:0,count:1});
-      else{cur.count++;if(r.sender==='client'&&!r.read_by_lab)cur.unread++;if(String(r.created_at||'')>String(cur.last.created_at||''))cur.last=r}
-    });
-    return Array.from(m.values()).sort(function(a,b){return String(b.last.created_at||'').localeCompare(String(a.last.created_at||''))});
-  }
-  function lcRenderList(){
-    const box=$('lc-list');if(!box)return;
-    const ds=lcDialogs();
-    const tb=document.querySelector('[data-tab="tab-chat"]');
-    const total=ds.reduce(function(s,d){return s+d.unread},0);
-    if(tb)tb.textContent='LABCHAT'+(total?' · '+total:'');
-    if(!ds.length){box.innerHTML='<p class="note">Чатов пока нет — появятся, когда клиент напишет во вкладке LABCHAT в кабинете.</p>';return}
-    box.innerHTML=ds.map(function(d){
-      return '<div class="lc-item'+(d.email===lcSel?' sel':'')+'" data-em="'+lcEsc(d.email)+'" style="cursor:pointer;border:1px solid '+(d.email===lcSel?'rgba(0,229,255,.5)':'rgba(157,123,255,.25)')+';border-radius:12px;padding:10px 12px;margin-bottom:8px;background:rgba(255,255,255,.02)">'
-        +'<b style="word-break:break-all">'+lcEsc(d.email)+'</b>'
-        +'<div class="note" style="margin-top:2px">'+lcEsc(String(d.last.body||'').slice(0,70))+(String(d.last.body||'').length>70?'…':'')+'</div>'
-        +'<div style="margin-top:4px;font-size:10.5px;letter-spacing:.08em;font-family:Orbitron,sans-serif;color:#8A86A0">'+String(d.last.created_at||'').slice(11,16)+' · всего '+d.count+(d.unread?' · <span style="color:#FFD66E">новых: '+d.unread+'</span>':'')+'</div></div>';
-    }).join('');
-    box.querySelectorAll('.lc-item').forEach(function(el){el.onclick=function(){lcOpen(el.getAttribute('data-em'))}});
-  }
-  async function lcOpen(em){
-    lcSel=em;lcRenderList();lcRenderConv();
-    const mine=lcRows.filter(function(r){return r.sender==='client'&&String(r.email||'').toLowerCase()===em&&r.read_by_lab===false});
-    if(!mine.length)return;
-    for(const r of mine){
-      try{await api('/rest/v1/lab_chat?id=eq.'+r.id,'PATCH',{read_by_lab:true});r.read_by_lab=true}
-      catch(e){}
-    }
-    lcRenderList();
-  }
-  function lcRenderConv(){
-    const box=$('lc-conv');if(!box)return;
-    if(!lcSel){box.innerHTML='<p class="note">Выберите диалог слева.</p>';return}
-    const ms=lcRows.filter(function(r){return String(r.email||'').toLowerCase()===lcSel}).sort(function(a,b){return String(a.created_at||'').localeCompare(String(b.created_at||''))});
-    box.innerHTML='<div style="font-family:Orbitron;font-size:10.5px;letter-spacing:.1em;color:#00F0FF;margin-bottom:10px">ДИАЛОГ · '+lcEsc(lcSel)+'</div>'
-      +(ms.map(function(m){
-        const lab=m.sender==='lab';
-        return '<div style="max-width:78%;margin-left:'+(lab?'auto':'0')+';background:'+(lab?'rgba(157,123,255,.12)':'rgba(0,240,255,.08)')+';border:1px solid '+(lab?'rgba(157,123,255,.35)':'rgba(0,240,255,.3)')+';border-radius:14px;padding:9px 13px;margin-bottom:8px">'
-          +'<div style="font-size:10.5px;letter-spacing:.08em;color:'+(lab?'#9D7BFF':'#00F0FF')+';font-family:Orbitron,sans-serif">'+(lab?'ЛАБОРАТОРИЯ':'КЛИЕНТ')+' · '+String(m.created_at||'').slice(11,16)+'</div>'
-          +'<div style="white-space:pre-wrap;margin-top:3px">'+lcEsc(m.body)+'</div></div>';
-      }).join('')||'<p class="note">Сообщений нет.</p>');
-    box.scrollTop=box.scrollHeight;
-  }
+  const $=function(s){return document.querySelector(s)};
+  const TOKEN=localStorage.getItem('labchat_bot_token')||'';
+  function lcEsc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  let lcChat=null;
   async function lcLoad(){
     if(!TOKEN)return;
-    try{lcRows=await api('/rest/v1/lab_chat?order=created_at.desc&limit=1000')||[]}
-    catch(e){lcRows=[];const b=$('lc-list');if(b)b.innerHTML='<p class="note">Не удалось загрузить чаты: '+e.message+' — нажми ОБНОВИТЬ или обнови страницу.</p>';const st=$('lc-status');if(st)st.textContent='ОШИБКА: '+e.message;return}
-    lcRenderList();
-    if(lcSel)lcRenderConv();
-    const st2=$('lc-status');
-    if(st2)st2.textContent='В базе сообщений: '+lcRows.length+' · обновлено '+new Date().toLocaleTimeString('ru-RU');
-  }
-  async function lcSend(){
-    if(!lcSel)return;
-    const v=$('lc-input').value.trim();
-    if(!v)return;
     try{
-      const j=await api('/rest/v1/lab_chat','POST',{email:lcSel,sender:'lab',body:v,read_by_lab:true,read_by_client:false});
-      if(j&&j.length)lcRows.push(j[0]);
-      $('lc-input').value='';lcRenderList();lcRenderConv();
-    }catch(e){toast('Не отправилось: '+e.message)}
+      const r=await fetch('https://api.telegram.org/bot'+TOKEN+'/getUpdates?limit=40');
+      const d=await r.json();
+      if(!d.ok)return;
+      const msgs=(d.result||[]).filter(function(u){return u.message&&u.message.chat&&u.message.chat.type==='private'});
+      const byChat={};
+      msgs.forEach(function(u){byChat[u.message.chat.id]=u.message});
+      const wrap=$('#lc-wrap');if(!wrap)return;
+      wrap.innerHTML=Object.keys(byChat).map(function(cid){
+        const m=byChat[cid];
+        return '<div class="row"><b>'+lcEsc(m.chat.first_name||'')+' '+lcEsc(m.chat.last_name||'')+'</b><span class="note">'+cid+'</span><span class="note">'+lcEsc(m.text||'')+'</span></div>';
+      }).join('')||'<div class="note">Нет сообщений</div>';
+    }catch(_){}
   }
-  const rb=$('lc-refresh'),sb=$('lc-send');
-  if(rb)rb.onclick=lcLoad;
-  if(sb)sb.onclick=lcSend;
-  const tb=document.querySelector('[data-tab="tab-chat"]');
-  if(tb)tb.addEventListener('click',function(){setTimeout(lcLoad,150)});
+  window.lcSend=async function(cid,text){
+    if(!TOKEN)return;
+    await fetch('https://api.telegram.org/bot'+TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:cid,text:text})});
+  };
   setInterval(function(){if(TOKEN)lcLoad()},20000);
 })();
 </script>
