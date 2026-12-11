@@ -766,12 +766,12 @@ header.sticky::after,.jnav-beige-panel::after{
         <h1 class="mt-4 text-3xl md:text-5xl font-bold">Личный кабинет и приложение GEO-Апгрейд</h1>
         <p class="mt-6 text-base md:text-lg text-[#B8BCC6]">Кейс о нас самих: лаборатория собрала собственные приборы — кабинет на сайте, приложение для Android и админку — и замкнула полный цикл клиента: заявка → оплата через Точку → статусы → отчёт. Без переписки, без «где мой заказ», без потерянных документов. Как это устроено и что тут честно сломалось по дороге — разбираем по протоколу.</p>
         <div class="callout mt-6" style="border-color:#00F0FF">
-          <p class="mb-1"><b class="text-[#00F0FF] font-heading">ЧТО НОВОГО · v0.27.10 (13.11.2026)</b></p>
-          <p class="text-sm text-[#B8BCC6] mb-0">В приложение въехал GEO-радар — автоматизация AI-видимости: статус подписки, согласование 10 запросов, оплата Точкой и отчёты R-серии прямо в телефоне, синхронно с кабинетом и Академией. В каталоге услуг — постоянная секция «Автоматизация · подписка». Кнопка «Я ОПЛАТИЛ» для радара передаёт заявку в общую базу: админка видит её как любую другую и подтверждает той же рукой. Отчёты загружаются в приложении и открываются из кабинета — проверено живым клиентом.</p>
+          <p class="mb-1"><b class="text-[#00F0FF] font-heading">ЧТО НОВОГО · v0.27.12 (01.12.2026)</b></p>
+          <p class="text-sm text-[#B8BCC6] mb-0">Изменён процесс заказа услуг: заказ — только из личного кабинета приложения, заявка уходит в общую базу с email клиента. Исправлена ошибка с повторным заказом, доработано поведение при устаревшей сессии входа, добавлена информация о бесплатном мини-аудите. Остальные сервисы не менялись.</p>
         </div>
         <div class="mt-8 flex flex-wrap gap-4">
           <a href="#protocol" class="btn glow inline-block rounded-md bg-[#00F0FF] px-7 py-4 text-center font-semibold text-[#0D0618]">Протокол клиента</a>
-          <a href="geo-app-v0.27.10.apk" class="btn inline-block rounded-md border border-[#00F0FF]/60 px-7 py-4 text-center font-semibold">Скачать APK · Android →</a>
+          <a href="geo-app-v0.27.12.apk" class="btn inline-block rounded-md border border-[#00F0FF]/60 px-7 py-4 text-center font-semibold">Скачать APK · Android →</a>
           <a href="services.html" class="btn inline-block rounded-md border border-[#B8BCC6]/40 px-7 py-4 text-center font-semibold">Каталог услуг →</a>
         <a href="https://workspace.ru/cases/razrabotka-mobilnogo-prilozheniya-geo-apgreyd-lichnyy-kabinet-katalog-uslug-priem-zayavok/" target="_blank" rel="noopener" class="btn inline-block rounded-md border border-[#B8BCC6]/40 px-5 py-2.5 text-sm font-semibold">Кейс на Workspace →</a>
         </div>
@@ -795,7 +795,7 @@ header.sticky::after,.jnav-beige-panel::after{
       <tr><th>Объём</th><td>23 услуги с индивидуальными ссылками оплаты · 88 терминов словаря · 10 приборов тех-проверки · блог с RSS · саундтрек · splash и HUD-интерфейс</td></tr>
       <tr><th>Верификация</th><td>парсер сайта: 86/86 URL, P0 = P1 = P2 = 0 · API-прогон: регистрация → вход → заявка → проверка RLS · сборка APK: zipalign 0, подпись сертификата совпала с эталоном</td></tr>
       <tr><th>Результат</th><td>полный клиентский цикл замкнут в двух интерфейсах: заявка из кабинета или приложения попадает в общую базу и админку мгновенно, статусы синхронны, отчёты выдаются в обоих местах</td></tr>
-      <tr><th>Статус</th><td>текущая версия приложения v0.27.10 (vc58) — панель, онбординг, нижний бар с иконками, «Я ОПЛАТИЛ», GEO-радар с отчётами и секцией «Автоматизация» в каталоге; живой прогон «заявка → админка → статусы в реальном времени» подтверждён, отчёты радара синхронны в приложении и кабинете (13.11) · кабинет сайта v11.6 · APK скачивается со страницы кейса</td></tr>
+      <tr><th>Статус</th><td>текущая версия приложения v0.27.12 (vc60) — панель, онбординг, нижний бар с иконками, «Я ОПЛАТИЛ», GEO-радар с отчётами и секцией «Автоматизация» в каталоге; живой прогон «заявка → админка → статусы в реальном времени» подтверждён, отчёты радара синхронны в приложении и кабинете (13.11) · кабинет сайта v11.6 · APK скачивается со страницы кейса</td></tr>
     </tbody></table>
   </div>
 
@@ -881,8 +881,8 @@ header.sticky::after,.jnav-beige-panel::after{
   </tbody></table>
   <div class="callout mt-10">
     <p class="mb-2"><b class="text-[#00F0FF] font-heading">СКАЧАТЬ ПРИЛОЖЕНИЕ</b></p>
-    <p class="text-sm text-[#B8BCC6] mb-4">Прямой APK с сайта: <a href="geo-app-v0.27.10.apk" class="text-[#00F0FF] hover:underline">geo-app-v0.27.10.apk</a> · Android 7.0+ · подписан ключом лаборатории · устанавливается в пару нажатий (разрешите установку из источника при первом запуске). Приложение опубликовано в RuStore: <a href="https://www.rustore.ru/catalog/app/ru.geoupgrade.geoapp" target="_blank" rel="noopener" class="text-[#00F0FF] hover:underline">карточка «GEO-Апгрейд — AI-видимость»</a> — обновление до v0.27.10 готовится к подаче в стор.</p>
-    <div class="mt-4 flex flex-wrap gap-4"><a href="geo-app-v0.27.10.apk" class="btn glow inline-block rounded-md bg-[#00F0FF] px-5 py-2.5 font-semibold text-[#0D0618]">СКАЧАТЬ APK · GEO-АПГРЕЙД v0.27.10</a><a href="dice-app.html" class="btn inline-block rounded-md border border-[#B8BCC6]/40 px-5 py-2.5 font-semibold">Второе приложение: «Кости» →</a></div>
+    <p class="text-sm text-[#B8BCC6] mb-4">Прямой APK с сайта: <a href="geo-app-v0.27.12.apk" class="text-[#00F0FF] hover:underline">geo-app-v0.27.12.apk</a> · Android 7.0+ · подписан ключом лаборатории · устанавливается в пару нажатий (разрешите установку из источника при первом запуске). Приложение опубликовано в RuStore: <a href="https://www.rustore.ru/catalog/app/ru.geoupgrade.geoapp" target="_blank" rel="noopener" class="text-[#00F0FF] hover:underline">карточка «GEO-Апгрейд — AI-видимость»</a> — обновление v0.27.12 опубликовано в RuStore 01.12.2026.</p>
+    <div class="mt-4 flex flex-wrap gap-4"><a href="geo-app-v0.27.12.apk" class="btn glow inline-block rounded-md bg-[#00F0FF] px-5 py-2.5 font-semibold text-[#0D0618]">СКАЧАТЬ APK · GEO-АПГРЕЙД v0.27.12</a><a href="dice-app.html" class="btn inline-block rounded-md border border-[#B8BCC6]/40 px-5 py-2.5 font-semibold">Второе приложение: «Кости» →</a></div>
     <div class="mt-4 inline-flex flex-wrap items-center gap-4 rounded-lg border border-[#00F0FF]/40 bg-[#00F0FF]/5 px-4 py-3">
       <a href="https://www.rustore.ru/catalog/app/ru.geoupgrade.geoapp" target="_blank" rel="noopener" aria-label="Скачать GEO-Апгрейд в RuStore"><img src="download-from-rustore-white.svg" alt="Кнопка «Скачайте из RuStore»" style="height:40px;width:auto;vertical-align:middle"></a>
       <span class="text-sm text-[#B8BCC6]">Приложение опубликовано в RuStore — установите из стора, обновления встанут автоматически.</span>
@@ -910,7 +910,7 @@ header.sticky::after,.jnav-beige-panel::after{
 <section id="limits" class="max-w-3xl mx-auto px-5 py-12">
   <h2 class="mt-10 text-2xl md:text-3xl font-bold">6. Ограничения и честность</h2>
   <ul class="checklist mt-6">
-    <li>Приложение для Android — APK распространяется напрямую с этой страницы; RuStore-версия опубликована 08.11.2026 — <a href="https://www.rustore.ru/catalog/app/ru.geoupgrade.geoapp" target="_blank" rel="noopener" class="text-[#00F0FF] hover:underline">карточка в сторе</a>, обновление до v0.27.10 готовится к подаче в стор.</li>
+    <li>Приложение для Android — APK распространяется напрямую с этой страницы; RuStore-версия опубликована 08.11.2026 — <a href="https://www.rustore.ru/catalog/app/ru.geoupgrade.geoapp" target="_blank" rel="noopener" class="text-[#00F0FF] hover:underline">карточка в сторе</a>, обновление v0.27.12 опубликовано в RuStore 01.12.2026.</li>
           <li>Кейс опубликован на Workspace: <a href="https://workspace.ru/cases/razrabotka-mobilnogo-prilozheniya-geo-apgreyd-lichnyy-kabinet-katalog-uslug-priem-zayavok/" target="_blank" rel="noopener" class="text-[#00F0FF] hover:underline">Workspace — «Разработка мобильного приложения GEO-Апгрейд»</a>.</li>
     <li>Оплата проходит через Точку.Магазин — касса лаборатории. Подтверждение оплаты пока ручное: админка меняет статус после сверки чека.</li>
     <li>Автоматическая касса (приём карт на сайте) — в очереди; текущая схема — «оплата по ссылке + чек в кабинете» — работала с первого дня.</li>
@@ -924,7 +924,7 @@ header.sticky::after,.jnav-beige-panel::after{
 <section id="next" class="max-w-3xl mx-auto px-5 py-12">
   <h2 class="mt-10 text-2xl md:text-3xl font-bold">7. Что дальше</h2>
   <ul class="checklist mt-6">
-    <li>Приложение опубликовано в RuStore 08.11.2026 — <a href="https://www.rustore.ru/catalog/app/ru.geoupgrade.geoapp" target="_blank" rel="noopener" class="text-[#00F0FF] hover:underline">rustore.ru/catalog/app/ru.geoupgrade.geoapp</a>; обновление до v0.27.10 готовится к подаче, прямой APK с этой страницы остаётся в запасе.</li>
+    <li>Приложение опубликовано в RuStore 08.11.2026 — <a href="https://www.rustore.ru/catalog/app/ru.geoupgrade.geoapp" target="_blank" rel="noopener" class="text-[#00F0FF] hover:underline">rustore.ru/catalog/app/ru.geoupgrade.geoapp</a>; обновление v0.27.12 опубликовано 01.12.2026, прямой APK с этой страницы остаётся в запасе.</li>
     <li>Отчёты и документы — полностью в общей базе: выдача из админки уже работает, синхронизация дорабатывается по мелочи.</li>
     <li>Следующий кейс — со стороны клиента: заявка, оплата, статус и отчёт глазами того, кто это всё получил.</li>
   </ul>
@@ -933,6 +933,15 @@ header.sticky::after,.jnav-beige-panel::after{
     <div class="mt-4 flex flex-wrap gap-4"><a href="free-audit.html" class="btn glow inline-block rounded-md bg-[#00F0FF] px-5 py-2.5 font-semibold text-[#0D0618]">Бесплатный мини-аудит</a><a href="contacts.html#form" class="btn inline-block rounded-md border border-[#B8BCC6]/40 px-5 py-2.5 font-semibold">Обсудить сборку →</a></div>
   </div>
 </section>
+
+<div class="callout mt-12" style="border-color:#00F0FF">
+  <p class="mb-3"><b class="text-[#00F0FF] font-heading">ОБНОВЛЕНИЕ · 11.12.2026 — v0.27.10 → v0.27.12</b></p>
+  <ul class="checklist mt-2">
+    <li><b>v0.27.11</b> — заказ услуг в приложении закрыт за входом в личный кабинет: кнопка «ЗАКАЗАТЬ» без аккаунта больше не отправляет заявку, а ведёт на вход. Так в базу попадает реальный email клиента вместо «—».</li>
+    <li><b>v0.27.12</b> — процесс заказа услуг переработан, исправлена ошибка с повторным заказом, доработано поведение при устаревшей сессии входа, добавлена информация о бесплатном мини-аудите. Остальные сервисы не менялись.</li>
+  </ul>
+  <p class="text-sm text-[#B8BCC6] mt-3 mb-0">Опубликована в RuStore 01.12.2026. Прямой APK обновлён до v0.27.12.</p>
+</div>
 
 <div class="callout mt-12" style="border-color:#00F0FF">
   <p class="mb-3"><b class="text-[#00F0FF] font-heading">ОБНОВЛЕНИЕ · 13.11.2026 — v0.27.6 → v0.27.10</b></p>
