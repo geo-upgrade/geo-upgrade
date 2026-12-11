@@ -42,6 +42,8 @@ async function renderDash(){
     const lo=await api('/rest/v1/lab_orders?select=amount,status,created_at');
     const dg=await api('/rest/v1/digital_orders?select=amount,status,created_at');
     const pr=await api('/rest/v1/lab_profiles?select=id,brand');
+    let app=[];try{app=await api('/rest/v1/app_orders?select=t,has_contact')}catch(e){}
+    const appN=app.length,appNoc=app.filter(function(o){return !o.has_contact}).length;
     const paidD=dg.filter(function(o){return o.status==='confirmed'});
     const revL=lo.filter(function(o){return LIVE.includes(o.status)}).reduce(function(a,o){return a+(+o.amount||0)},0);
     const revD=paidD.reduce(function(a,o){return a+(+o.amount||0)},0);
@@ -49,11 +51,12 @@ async function renderDash(){
     const todayIso=new Date().toISOString().slice(0,10);
     const radN=rad.filter(function(r){return r.status==='active'&&(!r.active_until||r.active_until>=todayIso)}).length;
     const d7=new Date(Date.now()-7*86400000).toISOString();
-    const new7=lo.filter(function(o){return (o.created_at||'')>d7}).length+dg.filter(function(o){return (o.created_at||'')>d7}).length;
+    const new7=lo.filter(function(o){return (o.created_at||'')>d7}).length+dg.filter(function(o){return (o.created_at||'')>d7}).length+app.filter(function(o){return (o.t||'')>d7}).length;
     const cards=[
       ['ВЫРУЧКА · УСЛУГИ',fmt(revL),'подтверждённые заявки'],
       ['ВЫРУЧКА · ЦИФРОВЫЕ',fmt(revD)+' · '+paidD.length+' шт.','подтверждённые покупки'],
-      ['ЗАЯВКИ ЗА 7 ДНЕЙ',String(new7),'услуги + цифровые'],
+      ['ЗАЯВКИ · ПРИЛОЖЕНИЯ',String(appN)+' · без контактов '+String(appNoc),'app_orders · все приложения'],
+      ['ЗАЯВКИ ЗА 7 ДНЕЙ',String(new7),'услуги + цифровые + приложения'],
       ['АНКЕТ ЗАПОЛНЕНО',String(pr.filter(function(p){return p.brand}).length),'из '+pr.length+' записей'],
       ['РАДАР · АКТИВНЫХ',String(radN)+' · '+fmt(radN*1499),'подписки 1499 ₽/мес']
     ];
@@ -97,7 +100,9 @@ async function renderOrders(){
     const f=$('ord-filter').value;
     const q=f==='all'?'/rest/v1/lab_orders?order=created_at.desc':'/rest/v1/lab_orders?status=eq.'+f+'&order=created_at.desc';
     const list=await api(q);
-    $('n-all').textContent=String((await api('/rest/v1/lab_orders?select=id')).length);
+    const labAll=(await api('/rest/v1/lab_orders?select=id')).length;
+    let appAll=0;try{appAll=(await api('/rest/v1/app_orders?select=id')).length}catch(e){}
+    $('n-all').textContent=String(labAll+appAll);
     $('n-wait').textContent=String(list.filter(function(x){return x.status!=='confirmed'}).length);
     $('n-ok').textContent=String(list.filter(function(x){return x.status==='confirmed'}).length);
     const box=$('ord-box');box.innerHTML='';
