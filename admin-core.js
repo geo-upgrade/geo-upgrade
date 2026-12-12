@@ -2,7 +2,7 @@ const SB='https://cpaevaypyplwcdjrfzpj.supabase.co';
 const KEY='sb_publishable_XgpZnxkWQTSSwPaP6ClKPw_YzV2r5Z-';
 let TOKEN='',UID='',EMAIL='';
 const $=function(id){return document.getElementById(id)};
-function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:#241950;border:1px solid rgba(0,229,255,.5);color:#fff;font:12.5px Exo 2;padding:12px 18px;border-radius:12px;z-index:99;box-shadow:0 0 18px rgba(0,229,255,.25)';document.body.appendChild(d);setTimeout(function(){d.remove()},3600)}
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:#1C1033;border:1px solid rgba(0,240,255,.4);color:#EDEBF2;font:12.5px \'Exo 2\';padding:12px 18px;border-radius:12px;z-index:120;box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 18px rgba(0,240,255,.2)';document.body.appendChild(d);setTimeout(function(){d.remove()},3600)}
 async function api(path,method,body){
   const o={method:method||'GET',headers:{'apikey':KEY,'Authorization':'Bearer '+TOKEN,'Content-Type':'application/json','Prefer':'return=representation'}};
   if(body)o.body=JSON.stringify(body);
@@ -10,6 +10,97 @@ async function api(path,method,body){
   const j=await r.json().catch(function(){return r.ok?[]:{message:'ошибка '+r.status}});
   if(!r.ok)throw new Error((j&&j.message)||('ошибка '+r.status));
   return j;
+}
+
+function escH(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function attH(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+/* ===== фирменные модалки (кабинетный стиль) ===== */
+function askConfirm(title,html,opts){
+  opts=opts||{};
+  return new Promise(function(res){
+    const m=document.createElement('div');m.className='amask';
+    const box=document.createElement('div');box.className='amod';
+    box.innerHTML='<h3>'+attH(title||'Подтверждение')+'</h3><p>'+html+'</p>'
+      +(opts.phrase?'<label>'+attH(opts.phrase.label||'Для подтверждения введи слово «'+opts.phrase.word+'»')+'</label><input id="am-phrase" autocomplete="off">':'');
+    const arow=document.createElement('div');arow.className='arow';
+    const ok=document.createElement('button');ok.className='btn '+(opts.danger?'danger':'gold');ok.textContent=opts.ok||'ПОДТВЕРДИТЬ';
+    const no=document.createElement('button');no.className='btn mute';no.textContent='ОТМЕНА';
+    arow.appendChild(ok);arow.appendChild(no);box.appendChild(arow);m.appendChild(box);document.body.appendChild(m);
+    const done=function(v){m.remove();document.removeEventListener('keydown',esc);res(v)};
+    const esc=function(e){if(e.key==='Escape')done(false)};
+    document.addEventListener('keydown',esc);
+    m.addEventListener('click',function(e){if(e.target===m)done(false)});
+    no.onclick=function(){done(false)};
+    ok.onclick=function(){
+      if(opts.phrase){const v=(box.querySelector('#am-phrase')||{}).value||'';
+        if(v.trim()!==opts.phrase.word){toast('Подтверждение не принято: нужно ввести слово «'+opts.phrase.word+'»');return}}
+      done(true);
+    };
+    if(opts.phrase)setTimeout(function(){const i=box.querySelector('#am-phrase');if(i)i.focus()},50);
+  });
+}
+function askPrompt(title,label,def,note){
+  return new Promise(function(res){
+    const m=document.createElement('div');m.className='amask';
+    const box=document.createElement('div');box.className='amod';
+    box.innerHTML='<h3>'+attH(title||'Ввод')+'</h3>'
+      +(label?'<label>'+attH(label)+'</label>':'')+'<input id="am-val" autocomplete="off">'
+      +(note?'<div class="sp">'+attH(note)+'</div>':'')
+      +'<div class="arow"><button class="btn gold" id="am-ok">OK</button><button class="btn mute" id="am-no">ОТМЕНА</button></div>';
+    m.appendChild(box);document.body.appendChild(m);
+    const inp=box.querySelector('#am-val');inp.value=def||'';
+    const done=function(v){m.remove();document.removeEventListener('keydown',esc);res(v)};
+    const esc=function(e){if(e.key==='Escape')done(null)};
+    document.addEventListener('keydown',esc);
+    m.addEventListener('click',function(e){if(e.target===m)done(null)});
+    box.querySelector('#am-ok').onclick=function(){done(inp.value)};
+    box.querySelector('#am-no').onclick=function(){done(null)};
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')done(inp.value)});
+    setTimeout(function(){inp.focus();inp.select()},50);
+  });
+}
+function askEdit(title,fields){
+  return new Promise(function(res){
+    const m=document.createElement('div');m.className='amask';
+    const box=document.createElement('div');box.className='amod';
+    let h='<h3>'+attH(title||'Редактирование')+'</h3>';
+    fields.forEach(function(f){
+      h+='<label>'+attH(f.label)+'</label>';
+      if(f.type==='select'){h+='<select data-f="'+f.k+'">'+f.opts.map(function(o){return '<option value="'+attH(o[0])+'"'+((f.value===o[0])?' selected':'')+'>'+attH(o[1])+'</option>'}).join('')+'</select>';}
+      else if(f.type==='textarea'){h+='<textarea data-f="'+f.k+'" rows="4" style="resize:vertical">'+attH(f.value||'')+'</textarea>';}
+      else h+='<input data-f="'+f.k+'" type="'+(f.type||'text')+'" value="'+attH(f.value==null?'':f.value)+'" autocomplete="off">';
+    });
+    h+='<div class="arow"><button class="btn gold" id="am-ok">СОХРАНИТЬ</button><button class="btn mute" id="am-no">ОТМЕНА</button></div>';
+    box.innerHTML=h;m.appendChild(box);document.body.appendChild(m);
+    const done=function(v){m.remove();document.removeEventListener('keydown',esc);res(v)};
+    const esc=function(e){if(e.key==='Escape')done(null)};
+    document.addEventListener('keydown',esc);
+    m.addEventListener('click',function(e){if(e.target===m)done(null)});
+    box.querySelector('#am-ok').onclick=function(){
+      const out={};let changed=false;
+      fields.forEach(function(f){
+        const el=box.querySelector('[data-f="'+f.k+'"]');let v=el.value;
+        if(f.type==='number'){const p=parseInt(v,10);if(isNaN(p))v=null;else v=p}
+        else{v=v.trim();if(v==='')v=null}
+        const was=(f.value==null)?null:(f.type==='number'?(parseInt(f.value,10)||null):f.value);
+        if(JSON.stringify(v)!==JSON.stringify(was)){out[f.k]=v;changed=true}
+      });
+      done(changed?out:{});
+    };
+    box.querySelector('#am-no').onclick=function(){done(null)};
+    setTimeout(function(){const first=box.querySelector('input,select,textarea');if(first)first.focus()},50);
+  });
+}
+async function fetchAll(base){
+  let out=[],off=0;
+  while(true){
+    const part=await api(base+(base.indexOf('?')>=0?'&':'?')+'limit=1000&offset='+off);
+    if(!Array.isArray(part)||!part.length)break;
+    out=out.concat(part);
+    if(part.length<1000)break;
+    off+=1000;
+  }
+  return out;
 }
 function saveS(j,email){localStorage.setItem('geo_lab_admin_auth',JSON.stringify({email:email,uid:j.user.id,token:j.access_token,at:Date.now()}))}
 function loadS(){try{return JSON.parse(localStorage.getItem('geo_lab_admin_auth')||'null')}catch(_){return null}}
@@ -67,8 +158,8 @@ async function renderDash(){
 async function renderWarm(){
   try{
     const pr=await api('/rest/v1/lab_profiles?select=id,email,brand,sphere,goal,city');
-    const lo=await api('/rest/v1/lab_orders?select=email,user_id,status,pay_uid');
-    const dg=await api('/rest/v1/digital_orders?select=email,user_id,status');
+    const lo=await fetchAll('/rest/v1/lab_orders?select=email,user_id,status,pay_uid');
+    const dg=await fetchAll('/rest/v1/digital_orders?select=email,user_id,status');
     const LIVE=['confirmed','paid_check','work','ready','done','Подтверждён','Подтверждено','Выполняется','Готово','Завершён'];
     const engaged=new Set();
     lo.forEach(function(o){if(LIVE.includes(o.status)){if(o.email)engaged.add(String(o.email).toLowerCase());if(o.user_id)engaged.add(o.user_id)}});
@@ -99,9 +190,9 @@ async function renderOrders(){
   try{
     const f=$('ord-filter').value;
     const q=f==='all'?'/rest/v1/lab_orders?order=created_at.desc':'/rest/v1/lab_orders?status=eq.'+f+'&order=created_at.desc';
-    const list=await api(q);
-    const labAll=(await api('/rest/v1/lab_orders?select=id')).length;
-    let appAll=0;try{appAll=(await api('/rest/v1/app_orders?select=id')).length}catch(e){}
+    const list=await fetchAll(q);
+    const labAll=(await fetchAll('/rest/v1/lab_orders?select=id')).length;
+    let appAll=0;try{appAll=(await fetchAll('/rest/v1/app_orders?select=id')).length}catch(e){}
     $('n-all').textContent=String(labAll+appAll);
     $('n-wait').textContent=String(list.filter(function(x){return x.status!=='confirmed'}).length);
     $('n-ok').textContent=String(list.filter(function(x){return x.status==='confirmed'}).length);
@@ -124,18 +215,38 @@ async function renderOrders(){
       sel.onchange=function(){setSt(o,sel.value)};
       acts.appendChild(sel);
       const bDue=document.createElement('button');bDue.className='btn mute';bDue.textContent=(o.status==='work'&&o.due_date)?('СРОК ДО '+dt(o.due_date)):'УСТАНОВИТЬ СРОК';
-      bDue.onclick=async function(){const v=prompt('Срок готовности (ГГГГ-ММ-ДД), например 2026-11-15:',o.due_date||'');if(v===null)return;try{await api('/rest/v1/lab_orders?id=eq.'+o.id,'PATCH',{due_date:v});toast('Срок обновлён');await renderOrders()}catch(e){toast('Не вышло: '+e.message)}};
+      bDue.onclick=async function(){const v=await askPrompt('СРОК ГОТОВНОСТИ','дата в формате ГГГГ-ММ-ДД, например 2026-11-15',o.due_date||'');if(v===null)return;try{await api('/rest/v1/lab_orders?id=eq.'+o.id,'PATCH',{due_date:v});toast('Срок обновлён');await renderOrders()}catch(e){toast('Не вышло: '+e.message)}};
       acts.appendChild(bDue);
+      const bE=document.createElement('button');bE.className='btn';bE.textContent='РЕДАКТИРОВАТЬ';
+      bE.onclick=async function(){
+        const patch=await askEdit('ЗАЯВКА УСЛУГИ · РЕДАКТИРОВАНИЕ',[
+          {k:'service_name',label:'услуга',value:o.service_name||''},
+          {k:'amount',label:'сумма, ₽ (0 — по договорённости)',type:'number',value:o.amount||0},
+          {k:'email',label:'email клиента',type:'email',value:o.email||''},
+          {k:'due_date',label:'срок готовности (ГГГГ-ММ-ДД)',value:o.due_date||''},
+          {k:'status',label:'статус',type:'select',value:o.status||'pending',opts:[['pending','На проверке'],['paid_check','Чек получен'],['confirmed','Подтверждено'],['work','В работе'],['ready','Готово'],['done','Завершено'],['cancel','Отменено'],['Обработка','Обработка (старый формат)'],['Подтверждён','Подтверждён (старый формат)'],['Выполняется','Выполняется (старый формат)'],['Готово','Готово (старый формат)'],['Завершён','Завершён (старый формат)'],['Отменён','Отменён (старый формат)']]}
+        ]);
+        if(patch===null)return;
+        if(!Object.keys(patch).length){toast('Изменений нет');return}
+        try{await api('/rest/v1/lab_orders?id=eq.'+o.id,'PATCH',patch);toast('Заявка обновлена');await renderOrders()}catch(e){toast('Не вышло: '+e.message)}
+      };
+      acts.appendChild(bE);
       if(o.status!=='confirmed'){
         const b1=document.createElement('button');b1.className='btn gold';b1.textContent='ПОДТВЕРДИТЬ';
         b1.onclick=function(){setSt(o,'confirmed')};acts.appendChild(b1);
         if(o.status!=='paid_check'){const b2=document.createElement('button');b2.className='btn';b2.textContent='ЧЕК ПОЛУЧЕН';
           b2.onclick=function(){setSt(o,'paid_check')};acts.appendChild(b2)}
         const b3=document.createElement('button');b3.className='btn danger';b3.textContent='УДАЛИТЬ';
-        b3.onclick=function(){if(confirm('Удалить заявку «'+(o.service_name||'')+'» от '+(o.email||'')+'?'))delOrder(o)};acts.appendChild(b3);
+        b3.onclick=async function(){
+          const ok=await askConfirm('Удалить заявку?','Заявка «'+attH(o.service_name||'')+'» от '+attH(o.email||'—')+' будет удалена из базы безвозвратно.',{ok:'УДАЛИТЬ',danger:true});
+          if(ok)delOrder(o);
+        };acts.appendChild(b3);
       }else{
         const bd=document.createElement('button');bd.className='btn danger';bd.textContent='УДАЛИТЬ ОПЛАЧЕННЫЙ';
-        bd.onclick=function(){if(confirm('Заказ «'+(o.service_name||'')+'» от '+(o.email||'')+' уже ОПЛАЧЕН и подтверждён. Удалить его навсегда? Заявка исчезнет и у клиента в кабинете.'))delOrder(o)};acts.appendChild(bd);
+        bd.onclick=async function(){
+          const ok=await askConfirm('Удалить оплаченный заказ?','Заказ «'+attH(o.service_name||'')+'» от '+attH(o.email||'')+' уже оплачен и подтверждён. Удалить его навсегда? Заявка исчезнет и у клиента в кабинете. Отменить удаление нельзя.',{ok:'УДАЛИТЬ НАВСЕГДА',danger:true});
+          if(ok)delOrder(o);
+        };acts.appendChild(bd);
       }
       d.appendChild(acts);
       box.appendChild(d);
@@ -147,7 +258,7 @@ async function renderDigital(){
   try{
     const f=$('dig-filter').value;
     const q=f==='all'?'/rest/v1/digital_orders?order=created_at.desc':'/rest/v1/digital_orders?status=eq.'+f+'&order=created_at.desc';
-    const list=await api(q);
+    const list=await fetchAll(q);
     $('n-dig').textContent=String(list.filter(function(x){return x.status!=='confirmed'}).length);
     const box=$('dig-box');box.innerHTML='';
     const paidBox=$('dig-paid');paidBox.innerHTML='<div class="sp" style="margin:0 0 6px">ПОДТВЕРЖДЁННЫЕ (последние 20):</div>';
@@ -164,20 +275,41 @@ async function renderDigital(){
       st.textContent=confirmed?('ПОДТВЕРЖДЕНО'+(o.paid_at?' · '+dt(o.paid_at):'')):'ОЖИДАЕТ';
       top.appendChild(st);
       d.appendChild(top);
+      const acts=document.createElement('div');acts.className='acts';
+      const bE=document.createElement('button');bE.className='btn';bE.textContent='РЕДАКТИРОВАТЬ';
+      bE.onclick=async function(){
+        const patch=await askEdit('ЦИФРОВАЯ ПОКУПКА · РЕДАКТИРОВАНИЕ',[
+          {k:'email',label:'email клиента',type:'email',value:o.email||''},
+          {k:'amount',label:'сумма, ₽',type:'number',value:o.amount||0},
+          {k:'product_name',label:'название продукта',value:o.product_name||''},
+          {k:'note',label:'заметка (чек СБП / подарок / тест-драйв)',type:'textarea',value:o.note||''},
+          {k:'status',label:'статус',type:'select',value:o.status||'pending',opts:[['pending','Ожидает'],['confirmed','Подтверждено']]}
+        ]);
+        if(patch===null)return;
+        if(!Object.keys(patch).length){toast('Изменений нет');return}
+        try{await api('/rest/v1/digital_orders?id=eq.'+o.id,'PATCH',patch);toast('Покупка обновлена');await renderDigital()}catch(e){toast('Не вышло: '+e.message)}
+      };
+      acts.appendChild(bE);
       if(!confirmed){
-        const acts=document.createElement('div');acts.className='acts';
         const b1=document.createElement('button');b1.className='btn gold';b1.textContent='ПОДТВЕРДИТЬ ОПЛАТУ';
         b1.onclick=function(){setDigitalSt(o)};acts.appendChild(b1);
-        const b2=document.createElement('button');b2.className='btn danger';b2.textContent='УДАЛИТЬ';
-        b2.onclick=function(){if(confirm('Удалить цифровую заявку «'+(o.product_id||'')+'» от '+(o.email||'')+'?'))delDigital(o)};acts.appendChild(b2);
-        d.appendChild(acts);
       }
+      const b2=document.createElement('button');b2.className='btn danger';b2.textContent='УДАЛИТЬ';
+      b2.onclick=async function(){
+        const ok=await askConfirm('Удалить цифровую заявку?','Покупка «'+attH(o.product_id||'')+'» у '+attH(o.email||'—')+(confirmed?' уже ПОДТВЕРЖДЕНА: доступ у клиента закроется немедленно. ':'')+'Удаление безвозвратно.',{ok:'УДАЛИТЬ',danger:true});
+        if(ok)delDigital(o);
+      };
+      acts.appendChild(b2);
+      d.appendChild(acts);
       box.appendChild(d);
       if(confirmed){const c2=document.createElement('div');c2.className='card';
         c2.innerHTML='<div class="top"><div><b>'+(o.product_id||'—')+' · '+(o.product_name||'')+'</b> <span class="badge ok" style="margin-left:6px">'+proLabel(o.product_id)+'</span><br><span class="note">'+(o.email||'')+' · '+dt(o.paid_at||o.created_at)+(o.note?' · '+o.note:'')+'</span></div><div class="acts"></div></div>';
         const dc=c2.querySelector('.acts');
         const del=document.createElement('button');del.className='btn danger';del.textContent='УДАЛИТЬ';
-        del.onclick=async function(){if(!confirm('Удалить ПОДТВЕРЖДЁННУЮ покупку «'+(o.product_id||'')+'» у клиента '+(o.email||'')+'? Доступ у клиента закроется немедленно. Отменить удаление нельзя.'))return;try{await api('/rest/v1/digital_orders?id=eq.'+o.id,'DELETE');const chk=await api('/rest/v1/digital_orders?id=eq.'+o.id);const still=(chk||[]).some(function(x){return x.id===o.id});if(still){toast('База НЕ разрешила удаление (RLS): покупка осталась. Выполните SQL-политику для админов от Алисы и повторите.');return}toast('Удалено безвозвратно — из кабинета клиента исчезнет в течение минуты');await renderDigital()}catch(e){toast('Не вышло: '+e.message)}};
+        del.onclick=async function(){
+          const ok=await askConfirm('Удалить подтверждённую покупку?','Покупка «'+attH(o.product_id||'')+'» у клиента '+attH(o.email||'')+' подтверждена: доступ у клиента закроется немедленно. Отменить удаление нельзя.',{ok:'УДАЛИТЬ НАВСЕГДА',danger:true});
+          if(ok)delDigital(o);
+        };
         dc.appendChild(del);
         paidBox.appendChild(c2)}
     });
@@ -191,7 +323,7 @@ async function delDigital(o){
     await api('/rest/v1/digital_orders?id=eq.'+o.id,'DELETE');
     const chk=await api('/rest/v1/digital_orders?id=eq.'+o.id);
     const still=(chk||[]).some(function(x){return x.id===o.id});
-    if(still){toast('База НЕ разрешила удаление (RLS): заявка осталась. Выполните SQL-политику для админов от Алисы и повторите.');return}
+    if(still){toast('База НЕ разрешила удаление (RLS): покупка осталась. SQL-политика — в блоке SQL на вкладке ЗАКАЗЫ ИЗ ПРИЛОЖЕНИЙ.');return}
     toast('Удалено безвозвратно — из кабинета клиента исчезнет в течение минуты');
     await renderDigital()
   }catch(e){toast('Не вышло: '+e.message)}
