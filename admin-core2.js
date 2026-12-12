@@ -177,6 +177,7 @@ async function delUser(u){
 /* ================= РАДАР ================= */
 let radarCache=[];
 let radarRepCounts={};
+let radarReps={};
 function radBadge(txt,color){return '<span class="badge" style="border-color:'+color+';color:'+color+'">'+txt+'</span>'}
 function radStatus(r){
   const out=[];
@@ -192,7 +193,7 @@ async function renderRadar(){
   try{
     const list=await api('/rest/v1/radar_clients?order=created_at.desc');
     radarCache=list;
-    try{const rr=await api('/rest/v1/radar_reports?order=created_at.desc');radarRepCounts={};(rr||[]).forEach(function(p){radarRepCounts[p.radar_id]=(radarRepCounts[p.radar_id]||0)+1})}catch(e){radarRepCounts={}}
+    try{const rr=await api('/rest/v1/radar_reports?order=created_at.desc');radarRepCounts={};radarReps={};(rr||[]).forEach(function(p){const k=p.radar_id;radarRepCounts[k]=(radarRepCounts[k]||0)+1;(radarReps[k]=radarReps[k]||[]).push(p)})}catch(e){radarRepCounts={};radarReps={}}
     const todayIso=new Date().toISOString().slice(0,10);
     const nrad=$('n-rad');if(nrad)nrad.textContent=String(list.filter(function(r){return (r.status||'new')==='active'&&(!r.active_until||r.active_until>=todayIso)}).length);
     const tb=document.querySelector('[data-tab="tab-radar"]');
@@ -222,6 +223,10 @@ function radCard(r){
   if(r.approve_status==='changes'&&r.approve_comment)det+='<div class="udmsg" style="border-left:2px solid #FFD66E;padding-left:8px"><b>Правки клиента:</b> '+escH(r.approve_comment)+'</div>';
   if(det)h+='<div style="margin-top:6px">'+det+'</div>';
   if(r.status==='active'||r.status==='paused')h+='<div class="udline" style="margin-top:6px"><b>Автоматика:</b> '+(r.status==='paused'?'замеры на паузе':'замеры вт и сб 12:00 (НСК)')+' · отчётов выдано: '+(radarRepCounts[r.id]||0)+'</div>';
+  const reps=(radarReps[r.id]||[]);
+  h+='<div class="udh" style="margin-top:10px">ОТЧЁТЫ ('+reps.length+')</div>';
+  if(!reps.length){h+='<div class="note" style="margin-top:4px">Отчётов пока не выдавали — кнопка «ВЫДАТЬ ОТЧЁТ» добавит первый, клиент увидит его в кабинете.</div>';}
+  else{reps.forEach(function(p){h+='<div class="udline" style="padding:6px 0"><b>'+escH(p.title||'Отчёт')+'</b>'+(p.period?' · '+escH(p.period):'')+(p.created_at?' · '+dt(p.created_at):'')+(p.report_url?' · <a href="'+escH(p.report_url)+'" target="_blank" rel="noopener" style="color:#00F0FF;text-decoration:none">открыть →</a>':'')+'</div>'});}
   h+='<div style="margin-top:8px"><span class="udh">Запросы (по одному в строке, до 10)</span>'
     +'<textarea id="rq-'+r.id+'" rows="6" style="width:100%;background:#150B26;color:#fff;border:1px solid rgba(157,123,255,.35);border-radius:10px;padding:8px;font:12.5px Exo 2;resize:vertical">'+escH(radQueriesText(r.queries))+'</textarea></div>';
   h+='<div class="row" style="margin-top:8px">'
