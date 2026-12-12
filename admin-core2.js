@@ -2,11 +2,17 @@ async function setSt(o,s){
   try{await api('/rest/v1/lab_orders?id=eq.'+o.id,'PATCH',{status:s});toast('Статус обновлён');await renderOrders()}catch(e){toast('Не вышло: '+e.message)}
 }
 async function delOrder(o){
-  try{await api('/rest/v1/lab_orders?id=eq.'+o.id,'DELETE');toast('Заявка удалена');await renderOrders()}catch(e){toast('Не вышло: '+e.message)}
+  try{
+    await api('/rest/v1/lab_orders?id=eq.'+o.id,'DELETE');
+    const chk=await api('/rest/v1/lab_orders?id=eq.'+o.id);
+    const still=(chk||[]).some(function(x){return x.id===o.id});
+    if(still){toast('База НЕ разрешила удаление (RLS): заявка осталась. SQL-политика — в блоке SQL на вкладке ЗАКАЗЫ ИЗ ПРИЛОЖЕНИЙ.');return}
+    toast('Заявка удалена');await renderOrders()
+  }catch(e){toast('Не вышло: '+e.message)}
 }
 async function renderClients(){
   try{
-    const list=await api('/rest/v1/lab_orders?select=email,user_id,created_at');
+    const list=await fetchAll('/rest/v1/lab_orders?select=email,user_id,created_at');
     const map={};
     list.forEach(function(o){const e=(o.email||'').toLowerCase();if(!e)return;if(!map[e])map[e]={n:0,last:null,uid:o.user_id};map[e].n++;const c=o.created_at;if(!map[e].last||c>map[e].last)map[e].last=c});
     let prof={};
@@ -38,7 +44,7 @@ async function renderClients(){
 }
 async function renderReports(){
   try{
-    const list=await api('/rest/v1/lab_reports?order=created_at.desc');
+    const list=await fetchAll('/rest/v1/lab_reports?order=created_at.desc');
     const box=$('rp-box');box.innerHTML='';
     if(!list.length){box.innerHTML='<div class="panel sp">Отчётов пока нет.</div>';return}
     list.forEach(function(x){
@@ -48,8 +54,31 @@ async function renderReports(){
       const open=document.createElement('button');open.className='btn mute';open.textContent='ОТКРЫТЬ';
       open.onclick=function(){const u=x.url||'';window.open(u.indexOf('http')===0?u:('https://geo-upgrade.ru/'+u),'_blank','noopener')};
       top.appendChild(open);
+      const ed=document.createElement('button');ed.className='btn';ed.textContent='РЕДАКТИРОВАТЬ';
+      ed.onclick=async function(){
+        const patch=await askEdit('ОТЧЁТ · РЕДАКТИРОВАНИЕ',[
+          {k:'name',label:'название',value:x.name||''},
+          {k:'url',label:'ссылка (URL или путь на сайте)',value:x.url||''},
+          {k:'date',label:'дата (ГГГГ-ММ-ДД)',value:x.date||''},
+          {k:'note',label:'заметка',value:x.note||''}
+        ]);
+        if(patch===null)return;
+        if(!Object.keys(patch).length){toast('Изменений нет');return}
+        try{await api('/rest/v1/lab_reports?id=eq.'+x.id,'PATCH',patch);toast('Отчёт обновлён');await renderReports()}catch(e){toast('Не вышло: '+e.message)}
+      };
+      top.appendChild(ed);
       const del=document.createElement('button');del.className='btn danger';del.textContent='УДАЛИТЬ';
-      del.onclick=async function(){try{await api('/rest/v1/lab_reports?id=eq.'+x.id,'DELETE');await renderReports()}catch(e){toast('Не вышло: '+e.message)}};
+      del.onclick=async function(){
+        const ok=await askConfirm('Удалить отчёт?','Отчёт «'+attH(x.name||'документ')+'» ('+attH(x.email||'—')+') будет удалён. У клиента он исчезнет из кабинета. Отменить нельзя.',{ok:'УДАЛИТЬ',danger:true});
+        if(!ok)return;
+        try{
+          await api('/rest/v1/lab_reports?id=eq.'+x.id,'DELETE');
+          const chk=await api('/rest/v1/lab_reports?id=eq.'+x.id);
+          const still=(chk||[]).some(function(y){return y.id===x.id});
+          if(still){toast('База НЕ разрешила удаление (RLS): отчёт остался.');return}
+          toast('Отчёт удалён');await renderReports()
+        }catch(e){toast('Не вышло: '+e.message)}
+      };
       top.appendChild(del);
       d.appendChild(top);
       box.appendChild(d);
@@ -128,14 +157,13 @@ $('users-refresh').onclick=renderUsers;
 $('warm-refresh').onclick=renderWarm;
 $('dash-refresh').onclick=renderDash;
 var _usrTO=null;$('users-search').oninput=function(){clearTimeout(_usrTO);_usrTO=setTimeout(renderUsers,300)};
-$('ord-csv').onclick=async function(){try{const l=await api('/rest/v1/lab_orders?order=created_at.desc');csvSave('lab-orders.csv',[['дата','статус','услуга','email','сумма','uid']].concat(l.map(function(o){return [dt(o.created_at),o.status||'',o.service_name||'',o.email||'',o.amount||'',o.pay_uid||'']})))}catch(e){toast('Не вышло: '+e.message)}};
-$('dig-csv').onclick=async function(){try{const l=await api('/rest/v1/digital_orders?order=created_at.desc');csvSave('digital-orders.csv',[['дата','статус','продукт','email','сумма','uid']].concat(l.map(function(o){return [dt(o.created_at),o.status||'',o.product_id||'',o.email||'',o.amount||'',o.user_id||'']})))}catch(e){toast('Не вышло: '+e.message)}};
+$('ord-csv').onclick=async function(){try{const l=await fetchAll('/rest/v1/lab_orders?order=created_at.desc');csvSave('lab-orders.csv',[['дата','статус','услуга','email','сумма','uid']].concat(l.map(function(o){return [dt(o.created_at),o.status||'',o.service_name||'',o.email||'',o.amount||'',o.pay_uid||'']})))}catch(e){toast('Не вышло: '+e.message)}};
+$('dig-csv').onclick=async function(){try{const l=await fetchAll('/rest/v1/digital_orders?order=created_at.desc');csvSave('digital-orders.csv',[['дата','статус','продукт','email','сумма','uid']].concat(l.map(function(o){return [dt(o.created_at),o.status||'',o.product_id||'',o.email||'',o.amount||'',o.user_id||'']})))}catch(e){toast('Не вышло: '+e.message)}};
 $('users-csv').onclick=async function(){try{const l=await api('/rest/v1/rpc/admin_users_list');csvSave('users.csv',[['email','имя','дата регистрации','uid']].concat((l||[]).map(function(u){return [u.email||'',u.name||u.full_name||'',String(u.created||u.created_at||'').slice(0,10),u.uid||'']})))}catch(e){toast('Не вышло: '+e.message)}};
 function csvSave(name,rows){const csv='\ufeff'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return '"'+c.replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');const b=new Blob([csv],{type:'text/csv;charset=utf-8'});const el=document.createElement('a');el.href=URL.createObjectURL(b);el.download=name;document.body.appendChild(el);el.click();el.remove()}
 async function delUser(u){
-  if(!confirm('Удалить аккаунт '+(u.email||u.id)+' безвозвратно?\nБудут удалены: все его заявки на услуги, цифровые покупки, отчёты и анкета. Регистрация исчезнет из базы. Отменить нельзя.'))return;
-  const w=prompt('Для подтверждения введи слово ДА (заглавными):');
-  if(w!=='ДА')return;
+  const ok=await askConfirm('Удалить аккаунт безвозвратно?','Будут удалены: все заявки на услуги, цифровые покупки, отчёты и анкета пользователя '+attH(u.email||String(u.id))+'. Регистрация исчезнет из базы. Отменить нельзя.',{ok:'УДАЛИТЬ АККАУНТ',danger:true,phrase:{word:'ДА',label:'Для подтверждения введи слово «ДА» (заглавными)'}});
+  if(!ok)return;
   try{
     const res=await api('/rest/v1/rpc/admin_delete_user','POST',{p_uid:u.id});
     const msg=typeof res==='string'?res:String(JSON.stringify(res));
@@ -232,7 +260,7 @@ async function radAct(act,id){
       const link='https://geo-upgrade.ru/radar-approve.html?t='+tk;
       const letter=radLetter(r,tk);
       if(navigator.clipboard&&navigator.clipboard.writeText){try{await navigator.clipboard.writeText(letter)}catch(e){}}
-      prompt('Ссылка согласования (письмо уже скопировано в буфер — вставь в письмо клиенту):',letter);
+      await askConfirm('СОГЛАСОВАНИЕ ОТПРАВЛЕНО','Письмо скопировано в буфер обмена. Ссылка для клиента:<br><b style="word-break:break-all;color:#00F0FF">'+attH(link)+'</b><br><span class="note">Вставь письмо клиенту — ссылка внутри письма.</span>',{ok:'ГОТОВО'});
       await renderRadar();
     }else if(act==='pay'){
       const d=new Date();d.setDate(d.getDate()+30);
@@ -244,16 +272,19 @@ async function radAct(act,id){
       await api('/rest/v1/radar_clients?id=eq.'+id,'PATCH',{status:ns});
       toast(ns==='paused'?'Пауза':'Подписка включена');await renderRadar();
     }else if(act==='del'){
-      if(!confirm('Удалить запись радара «'+(r.brand||'')+'» ('+(r.email||'')+')?\nУдалится: анкета, статусы, запросы и согласование. Заявка «GEO-радар» в ЗАКАЗАХ тоже будет удалена. У клиента панель радара исчезнет. Отменить нельзя.'))return;
+      const ok=await askConfirm('Удалить запись радара?','Анкета, статусы, запросы и согласование «'+attH(r.brand||'')+'» ('+attH(r.email||'—')+') будут удалены. Заявка «GEO-радар» в ЗАКАЗАХ тоже удалится, у клиента панель радара исчезнет. Отменить нельзя.',{ok:'УДАЛИТЬ',danger:true});
+      if(!ok)return;
       await api('/rest/v1/radar_clients?id=eq.'+id,'DELETE');
       if(r.email){try{await api('/rest/v1/lab_orders?service_id=eq.radar-monthly&email=eq.'+encodeURIComponent(r.email),'DELETE')}catch(e){}}
       toast('Радар-запись удалена — у клиента панель исчезнет в течение минуты');
       await renderRadar();
     }else if(act==='report'){
-      const url=prompt('Публичная ссылка на отчёт (файл на хостинге или бакете):','');
-      if(!url)return;
-      const ttl=prompt('Название отчёта:','Отчёт · '+new Date().toLocaleDateString('ru-RU'));
-      const per=prompt('Период:','13.11.2026');
+      const url=await askPrompt('ОТЧЁТ ДЛЯ КЛИЕНТА','Публичная ссылка на отчёт (файл на хостинге или бакете)','');
+      if(url==null)return;
+      const ttl=await askPrompt('ОТЧЁТ ДЛЯ КЛИЕНТА','Название отчёта','Отчёт · '+new Date().toLocaleDateString('ru-RU'));
+      if(ttl==null)return;
+      const per=await askPrompt('ОТЧЁТ ДЛЯ КЛИЕНТА','Период','13.11.2026');
+      if(per==null)return;
       await api('/rest/v1/radar_reports','POST',{radar_id:id,title:ttl,period:per,report_url:url});
       toast('Отчёт выдан — клиент увидит его в кабинете в течение минуты');
       await renderRadar();
@@ -286,7 +317,19 @@ async function renderGeo(){
       top.innerHTML='<div><b>'+geoType(x.business_type)+(x.business_custom?' · '+x.business_custom:'')+'</b><br><span class="note">'+(x.org_name||'')+' · '+(emails[(x.user_id||'')+'']||'email скрыт')+' · город: '+(x.city||'—')+' · '+(x.website||'')+' · '+dt(x.created_at)+' · статус: '+(x.status||'новая')+'</span></div>';
       const st=document.createElement('button');st.className='btn gold';st.textContent='СТАТУС → '+(x.status==='новая'?'В РАБОТУ':(x.status==='в работе'?'ГОТОВО':'НОВАЯ'));
       st.onclick=async function(){try{await api('/rest/v1/georeestr_requests?id=eq.'+x.id,'PATCH',{status:geoNext(x.status||'новая')});await renderGeo()}catch(e){toast('Не вышло: '+e.message)}};
-      top.appendChild(st);
+      const gd=document.createElement('button');gd.className='btn danger';gd.textContent='УДАЛИТЬ';
+      gd.onclick=async function(){
+        const ok=await askConfirm('Удалить заявку реестра?','Заявка «'+attH(x.org_name||geoType(x.business_type))+'» ('+attH(x.city||'—')+') будет удалена безвозвратно. Если заявку ещё не обрабатывала — лучше не удалять, а отметить статусом.',{ok:'УДАЛИТЬ',danger:true});
+        if(!ok)return;
+        try{
+          await api('/rest/v1/georeestr_requests?id=eq.'+x.id,'DELETE');
+          const chk=await api('/rest/v1/georeestr_requests?id=eq.'+x.id);
+          const still=(chk||[]).some(function(y){return y.id===x.id});
+          if(still){toast('База НЕ разрешила удаление (RLS): заявка осталась. SQL-политика — в блоке SQL на вкладке ЗАКАЗЫ ИЗ ПРИЛОЖЕНИЙ.');return}
+          toast('Заявка удалена');await renderGeo();
+        }catch(e){toast('Не вышло: '+e.message)}
+      };
+      top.appendChild(gd);
       d.appendChild(top);
       if(x.details){const p=document.createElement('div');p.className='note';p.style.marginTop='6px';p.textContent='Пояснение: '+x.details;d.appendChild(p)}
       box.appendChild(d);
@@ -318,23 +361,65 @@ function appTime(t){try{if(!t)return '—';return new Date(t).toLocaleString('ru
 async function renderApp(){
   const f=$('app-filter').value;
   try{
-    const q=f==='all' ? '/rest/v1/app_orders?order=t.desc&limit=300'
-                      : '/rest/v1/app_orders?product=eq.'+encodeURIComponent(f)+'&order=t.desc&limit=300';
-    const list=await api(q);
+    const q=f==='all' ? '/rest/v1/app_orders?order=t.desc'
+                      : '/rest/v1/app_orders?product=eq.'+encodeURIComponent(f)+'&order=t.desc';
+    const list=await fetchAll(q);
     $('app-noc').textContent=String((list||[]).filter(function(o){return !o.has_contact}).length);
     const box=$('app-box');
     if(!list||!list.length){box.innerHTML='<div class="panel">Заявок из приложений пока нет.</div>';return}
-    box.innerHTML=list.map(function(o){
+    box.innerHTML='';
+    list.forEach(function(o){
       const prod=(APPP[o.product]||o.product||'—');
-      return '<div class="panel"><b>#'+(o.n==null?'—':o.n)+' · '+escH(prod)+'</b> · '+escH(appTime(o.t))
-        +'<br>Услуга: '+escH(o.service||'—')
+      const d=document.createElement('div');d.className='card';
+      const top=document.createElement('div');top.className='top';
+      top.innerHTML='<div><b>#'+(o.n==null?'—':o.n)+' · '+escH(prod)+'</b> · '+escH(appTime(o.t))+'</div>'
+        +(o.has_contact?'':'<span class="badge dn">БЕЗ КОНТАКТОВ</span>');
+      d.appendChild(top);
+      const inf=document.createElement('div');inf.className='note';inf.style.marginTop='6px';
+      inf.innerHTML='Услуга: '+escH(o.service||'—')
         +'<br>Имя: '+escH(o.name||'—')+' · Email: '+escH(o.email||'—')+' · Телефон: '+escH(o.phone||'—')
+        +'<br>Компания: '+escH(o.company||'—')+' · Сайт: '+escH(o.website||'—')
         +'<br>Источник: '+escH(o.source||'—')+' · Страница: '+escH(o.page||'—')
         +(o.message?'<br>'+escH(o.message).replace(/\n/g,'<br>'):'')
-        +(!o.has_contact?'<br><b style="color:#e5484d">⚠ БЕЗ КОНТАКТОВ</b>':'')
-        +(o.ip?'<br>IP: '+escH(o.ip):'')
-        +'</div>';
-    }).join('');
+        +(o.ip?'<br>IP: '+escH(o.ip):'');
+      d.appendChild(inf);
+      const acts=document.createElement('div');acts.className='acts';
+      const bE=document.createElement('button');bE.className='btn';bE.textContent='РЕДАКТИРОВАТЬ';
+      bE.onclick=async function(){
+        const patch=await askEdit('ЗАЯВКА ИЗ ПРИЛОЖЕНИЯ · РЕДАКТИРОВАНИЕ',[
+          {k:'service',label:'услуга',value:o.service||''},
+          {k:'name',label:'имя',value:o.name||''},
+          {k:'email',label:'email',value:o.email||''},
+          {k:'phone',label:'телефон',value:o.phone||''},
+          {k:'company',label:'компания',value:o.company||''},
+          {k:'website',label:'сайт',value:o.website||''},
+          {k:'source',label:'источник',value:o.source||''},
+          {k:'page',label:'страница',value:o.page||''},
+          {k:'message',label:'сообщение',type:'textarea',value:o.message||''},
+          {k:'has_contact',label:'контакты',type:'select',value:o.has_contact?'да':'нет',opts:[['да','Есть контакты'],['нет','БЕЗ контактов']]}
+        ]);
+        if(patch===null)return;
+        if(!Object.keys(patch).length){toast('Изменений нет');return}
+        if(patch.has_contact!=null)patch.has_contact=(patch.has_contact==='да');
+        try{await api('/rest/v1/app_orders?id=eq.'+o.id,'PATCH',patch);toast('Заявка обновлена');await renderApp()}catch(e){toast('Не вышло: '+e.message)}
+      };
+      acts.appendChild(bE);
+      const bD=document.createElement('button');bD.className='btn danger';bD.textContent='УДАЛИТЬ';
+      bD.onclick=async function(){
+        const ok=await askConfirm('Удалить заявку?','Заявка #'+(o.n==null?'—':o.n)+' «'+attH(o.service||'—')+'» от '+attH(o.email||o.name||'без контактов')+' будет удалена из базы безвозвратно.',{ok:'УДАЛИТЬ',danger:true});
+        if(!ok)return;
+        try{
+          await api('/rest/v1/app_orders?id=eq.'+o.id,'DELETE');
+          const chk=await api('/rest/v1/app_orders?id=eq.'+o.id);
+          const still=(chk||[]).some(function(x){return x.id===o.id});
+          if(still){toast('База НЕ разрешила удаление (RLS): заявка осталась. SQL-политика — в блоке SQL на этой вкладке, выполни его и повтори.');return}
+          toast('Заявка удалена');await renderApp();
+        }catch(e){toast('Не вышло: '+e.message)}
+      };
+      acts.appendChild(bD);
+      d.appendChild(acts);
+      box.appendChild(d);
+    });
   }catch(e){
     const em=String(e.message||'');
     $('app-box').innerHTML='<div class="panel err">Ошибка: '+escH(em)+'</div>'
@@ -347,9 +432,9 @@ $('app-filter').onchange=renderApp;
 $('app-csv').onclick=async function(){
   try{
     const f=$('app-filter').value;
-    const q=f==='all' ? '/rest/v1/app_orders?order=t.desc&limit=1000'
-                      : '/rest/v1/app_orders?product=eq.'+encodeURIComponent(f)+'&order=t.desc&limit=1000';
-    const l=await api(q);
+    const q=f==='all' ? '/rest/v1/app_orders?order=t.desc'
+                      : '/rest/v1/app_orders?product=eq.'+encodeURIComponent(f)+'&order=t.desc';
+    const l=await fetchAll(q);
     csvSave('app-orders.csv',[['номер','время','продукт','услуга','имя','email','телефон','источник','страница','контакты','IP','сообщение']]
       .concat((l||[]).map(function(o){
         return [o.n==null?'':o.n,o.t||'',o.product||'',o.service||'',o.name||'',o.email||'',o.phone||'',o.source||'',o.page||'',o.has_contact?'да':'нет',o.ip||'',(o.message||'').replace(/\r?\n/g,' | ')];
