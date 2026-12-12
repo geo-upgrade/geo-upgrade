@@ -197,7 +197,7 @@ async function renderOrders(){
     $('n-wait').textContent=String(list.filter(function(x){return x.status!=='confirmed'}).length);
     $('n-ok').textContent=String(list.filter(function(x){return x.status==='confirmed'}).length);
     const box=$('ord-box');box.innerHTML='';
-    if(!list.length){box.innerHTML='<div class="panel sp">Пока нет заявок в этом фильтре.</div>';return}
+    if(!list.length){box.innerHTML='<div class="panel sp">Заявок в базе нет. Примечание: заявка из кабинета попадает сюда, только если клиент был вошёл через аккаунт (magic-link). Если заказ сделан в сессии «данные хранятся в вашем браузере» — он живёт только в браузере, и админка его не видит. Чтобы проверить: зайди в кабинете через аккаунт и сделай тестовый заказ — он появится здесь сразу.</div>';return}
     list.forEach(function(o){
       const d=document.createElement('div');d.className='card';
       const top=document.createElement('div');top.className='top';
