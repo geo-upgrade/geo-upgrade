@@ -104,6 +104,8 @@ function srcLabel(s){
   if(s==='fabula')return 'Фабула';
   if(s==='geo-site')return 'Сайт (кабинет)';
   if(s==='geo-academy')return 'Академия';
+  if(s==='geo-app')return 'Приложение GEO-Апгрейд';
+  if(s==='georeestr')return 'ГЕО-Реестр';
   return '— (до 18.11)';
 }
 function proLabel(pid){
@@ -219,7 +221,7 @@ function radCard(r){
   if(r.notes)det+='<div class="udline"><b>Заметки:</b> '+escH(r.notes)+'</div>';
   if(r.approve_status==='changes'&&r.approve_comment)det+='<div class="udmsg" style="border-left:2px solid #FFD66E;padding-left:8px"><b>Правки клиента:</b> '+escH(r.approve_comment)+'</div>';
   if(det)h+='<div style="margin-top:6px">'+det+'</div>';
-  if(r.status==='active')h+='<div class="udline" style="margin-top:6px"><b>Автоматика:</b> замеры вт и сб 12:00 (НСК) · отчётов выдано: '+(radarRepCounts[r.id]||0)+'</div>';
+  if(r.status==='active'||r.status==='paused')h+='<div class="udline" style="margin-top:6px"><b>Автоматика:</b> '+(r.status==='paused'?'замеры на паузе':'замеры вт и сб 12:00 (НСК)')+' · отчётов выдано: '+(radarRepCounts[r.id]||0)+'</div>';
   h+='<div style="margin-top:8px"><span class="udh">Запросы (по одному в строке, до 10)</span>'
     +'<textarea id="rq-'+r.id+'" rows="6" style="width:100%;background:#150B26;color:#fff;border:1px solid rgba(157,123,255,.35);border-radius:10px;padding:8px;font:12.5px Exo 2;resize:vertical">'+escH(radQueriesText(r.queries))+'</textarea></div>';
   h+='<div class="row" style="margin-top:8px">'
@@ -348,9 +350,25 @@ async function renderGeo(){
   try{
     const ul=await api('/rest/v1/rpc/admin_users_list');
     const ub=$('geo-users-box');ub.innerHTML='';
-    const list=(ul||[]).map(function(x){return {uid:x.uid||x.id||'',email:(x.email||'').toLowerCase(),name:x.name||x.full_name||'',created:x.created||x.created_at||''}}).filter(function(x){return x.email}).sort(function(a,b){return (b.created||'').localeCompare(a.created||'')}).slice(0,15);
-    if(!list.length){ub.innerHTML='<div class="panel sp">Список недоступен.</div>'}
-    else{list.forEach(function(u){const d=document.createElement('div');d.className='card';d.innerHTML='<span class="note">'+(u.created||'').slice(0,10)+'</span> <b>'+(u.name||'—')+'</b> · <span class="note">'+u.email+'</span>';ub.appendChild(d)})}
+    const all=(ul||[]).map(function(x){return {uid:(x.uid||x.id||'')+'',email:(x.email||'').toLowerCase(),name:x.name||x.full_name||'',created:x.created||x.created_at||''}}).filter(function(x){return x.uid});
+    const gReqs=await api('/rest/v1/georeestr_requests?select=user_id,org_name,created_at&order=created_at.desc');
+    const gMap={};(gReqs||[]).forEach(function(q){const k=(q.user_id||'')+'';if(k&&!gMap[k])gMap[k]=q});
+    const gProfs=await api('/rest/v1/georeestr_profiles?select=user_id,org_name&limit=1000');
+    (gProfs||[]).forEach(function(q){const k=(q.user_id||'')+'';if(k&&!gMap[k])gMap[k]={org_name:q.org_name,created_at:''}});
+    const list=all.filter(function(u){return gMap[u.uid]});
+    const other=all.length-list.length;
+    if(!list.length){
+      ub.innerHTML='<div class="panel sp">Регистраций через ГЕО-Реестр пока нет. Полный список пользователей — на вкладке ПОЛЬЗОВАТЕЛИ.</div>';
+    } else {
+      list.forEach(function(u){
+        const q=gMap[u.uid];
+        const d=document.createElement('div');d.className='card';
+        d.innerHTML='<span class="note">'+(u.created||'').slice(0,10)+'</span> <b>'+(u.name||'—')+'</b> · <span class="note">'+u.email+'</span> · <span class="tag gold">ГЕО-РЕЕСТР</span>'
+          +(q&&q.org_name?'<br><span class="note">Заявка: '+escH(q.org_name)+' · '+dt(q.created_at)+'</span>':'');
+        ub.appendChild(d);
+      });
+      if(other>0){const o=document.createElement('div');o.className='note';o.style.marginTop='8px';o.textContent='Прочие регистрации ('+other+') — с сайта geo-upgrade.ru, Кубиков и Академии — здесь не показаны: они на вкладке ПОЛЬЗОВАТЕЛИ.';ub.appendChild(o)}
+    }
   }catch(e){gs.textContent='Регистрации: '+e.message}
 }
 var _geoR=$('geo-refresh');if(_geoR)_geoR.onclick=function(){renderGeo()};
